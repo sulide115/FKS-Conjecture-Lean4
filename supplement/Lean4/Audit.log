@@ -1,0 +1,73 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+def FKS.Frac : {E V : Type} → [inst : Fintype E] → [inst : DecidableEq V] → (E → Finset V) → (E → ℝ) → Prop :=
+fun {E V} [Fintype E] [DecidableEq V] B x => (∀ (e : E), 0 ≤ x e) ∧ ∀ (v : V), (∑ e, if v ∈ B e then x e else 0) ≤ 1
+def FKS.Good : {E V : Type} → (E → Finset V) → Finset E → Prop :=
+fun {E V} B M => ∀ e ∈ M, ∀ f ∈ M, FKS.meets B e f → e = f
+def FKS.meets : {E V : Type} → (E → Finset V) → E → E → Prop :=
+fun {E V} B e f => ∃ v ∈ B e, v ∈ B f
+def FKS.Best : {E V : Type} → (E → Finset V) → (E → ℝ) → Finset E → Prop :=
+fun {E V} B a M => FKS.Good B M ∧ ∀ (N : Finset E), FKS.Good B N → ∑ e ∈ N, a e ≤ ∑ e ∈ M, a e
+def FKS.scaled : {E V : Type} → (E → Finset V) → (E → ℝ) → E → ℝ :=
+fun {E V} B w e => (↑(B e).card - 1 + 1 / ↑(B e).card) * w e
+@FKS.fks : ∀ {E V : Type} [inst : Fintype E] [inst_1 : Fintype V] [inst_2 : DecidableEq V] [inst_3 : DecidableEq E]
+  (B : E → Finset V) (x : E → ℝ),
+  (∀ (e : E), (B e).Nonempty) →
+    (∀ (e : E), 0 ≤ x e) →
+      (∀ (v : V), (∑ e, if v ∈ B e then x e else 0) ≤ 1) →
+        ∃ p,
+          (∀ (M : Finset E), 0 ≤ p M) ∧
+            ∑ M, p M = 1 ∧
+              (∀ (M : Finset E), 0 < p M → ∀ e ∈ M, ∀ f ∈ M, e ≠ f → Disjoint (B e) (B f)) ∧
+                ∀ (e : E), (∑ M, if e ∈ M then p M else 0) = x e / (↑(B e).card - 1 + 1 / ↑(B e).card)
+@FKS.radial_fks : ∀ {E V : Type} [inst : Fintype E] [inst_1 : Fintype V] [inst_2 : DecidableEq V]
+  [inst_3 : DecidableEq E] (B : E → Finset V) (x : E → ℝ),
+  (∀ (e : E), (B e).Nonempty) →
+    (∀ (e : E), 0 ≤ x e) →
+      (∀ (v : V), (∑ e, if v ∈ B e then x e else 0) ≤ 1) →
+        ∃ p,
+          (∀ (M : Finset E), 0 ≤ p M) ∧
+            ∑ M, p M = 1 ∧
+              (∀ (M : Finset E), 0 < p M → ∀ e ∈ M, ∀ f ∈ M, e ≠ f → Disjoint (B e) (B f)) ∧
+                ∀ (e : E), (∑ M, if e ∈ M then p M else 0) = x e / (↑(B e).card - 1 + 1 / ↑(B e).card)
+@FKS.weighted_fks : ∀ {E V : Type} [inst : Fintype E] [inst_1 : Fintype V] [inst_2 : DecidableEq V]
+  [inst_3 : DecidableEq E] (B : E → Finset V) (x w : E → ℝ),
+  (∀ (e : E), (B e).Nonempty) →
+    (∀ (e : E), 0 ≤ x e) →
+      (∀ (v : V), (∑ e, if v ∈ B e then x e else 0) ≤ 1) →
+        ∃ M,
+          (∀ e ∈ M, ∀ f ∈ M, e ≠ f → Disjoint (B e) (B f)) ∧
+            ∑ e, w e * x e ≤ ∑ e ∈ M, (↑(B e).card - 1 + 1 / ↑(B e).card) * w e
+@FKS.maximum_fks : ∀ {E V : Type} [inst : Fintype E] [inst_1 : Fintype V] [inst_2 : DecidableEq V]
+  [inst_3 : DecidableEq E] (B : E → Finset V) (w : E → ℝ),
+  (∀ (e : E), (B e).Nonempty) →
+    ∃ x M,
+      FKS.Frac B x ∧
+        (∀ (y : E → ℝ), FKS.Frac B y → ∑ e, w e * y e ≤ ∑ e, w e * x e) ∧
+          FKS.Best B (FKS.scaled B w) M ∧ ∑ e, w e * x e ≤ ∑ e ∈ M, FKS.scaled B w e
+@FKS.additive_gap : ∀ {E V : Type} [inst : Fintype E] [inst_1 : Fintype V] [inst_2 : DecidableEq V]
+  [inst_3 : DecidableEq E] (B : E → Finset V) (w : E → ℝ),
+  (∀ (e : E), (B e).Nonempty) →
+    (∀ (e : E), w e ≤ 1) →
+      ∃ x M,
+        FKS.Frac B x ∧
+          (∀ (y : E → ℝ), FKS.Frac B y → ∑ e, w e * y e ≤ ∑ e, w e * x e) ∧
+            FKS.Best B w M ∧ ∑ e, w e * x e - ∑ e ∈ M, w e ≤ 4 / 21 * ↑(Fintype.card V)
+'FKS.lemma_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.lemma_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.G_attains' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.eleven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.supporting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.equation_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.via_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.reinsert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.radial_of_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.realizes_of_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.fks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.radial_fks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.weighted_fks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.maximum_fks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FKS.additive_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Audit passed for 18 declarations.

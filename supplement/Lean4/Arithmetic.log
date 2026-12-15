@@ -1,0 +1,9 @@
+check_polynomials.py
+Size case 1: 6 + 9 inequalities verified.
+Size case 2: 6 + 9 inequalities verified.
+Size case 3: 6 + 9 inequalities verified.
+Size case 4: 6 + 9 inequalities verified.
+Size case 5: 6 + 9 inequalities verified.
+75 polynomials, 9308 positive coefficients, 0 negative.
+check_newton.py
+Verified all ordered pairs i,j >= 2. Newton coefficients: 4819 positive, 5261 zero, 0 negative.

@@ -1,0 +1,15 @@
+Size case 1: 6 + 9 inequalities verified.
+Size case 2: 6 + 9 inequalities verified.
+Size case 3: 6 + 9 inequalities verified.
+Size case 4: 6 + 9 inequalities verified.
+Size case 5: 6 + 9 inequalities verified.
+75 polynomials, 9308 positive coefficients, 0 negative.
+Verified all ordered pairs i,j >= 2. Newton coefficients: 4819 positive, 5261 zero, 0 negative.
+Range 1 180 240 420
+Range 2 540 810 1350
+Range 3 504 810 1314
+Range 4 1260 1873 3133
+Range 5 1218 1873 3091
+Total 3702 5606 9308
+One copy: LP = 7/3 matching = 1, gap = 4/3
+Three copies: LP = 7 matching = 3, integer gap = 4

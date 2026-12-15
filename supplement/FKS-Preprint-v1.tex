@@ -1,0 +1,594 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[top=25mm,bottom=26mm,left=27mm,right=27mm,headheight=14pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{fontspec}
+
+\usepackage[unicode,hidelinks,pdfauthor={Lide Su},pdftitle={The Füredi-Kahn-Seymour conjecture on weighted hypergraph matchings}]{hyperref}
+\newcommand{\fks}{F\"uredi--Kahn--Seymour}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}{Lemma}
+\newtheorem{cor}{Corollary}
+\newtheorem{propn}{Proposition}
+\theoremstyle{definition}
+\newtheorem{exmp}{Example}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt plus 0.9pt}
+\setlength{\emergencystretch}{2em}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\raggedbottom
+\makeatletter
+\def\@oddhead{\vbox{\hbox to\textwidth{\small\itshape Lide Su\hfil Weighted hypergraph matchings}\vskip 3pt\hrule height 0.35pt}}
+\def\@oddfoot{\hfil\small\thepage\hfil}
+\makeatother
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries The \fks{} conjecture\\[4pt] on weighted hypergraph matchings\par}
+\vspace{11pt}
+{\large Lide Su\par}
+\vspace{3pt}
+{\small School of Computer Science and Technology, Xinjiang University\\
+Urumqi, Xinjiang, China\\[1pt]
+\textit{Preprint v1. This manuscript has not been peer reviewed.}\par}
+\end{center}
+\smallskip
+\begingroup\small
+\noindent\textbf{Abstract.}\enspace
+Let $x$ be a fractional matching of a finite hypergraph without empty edges. We prove that a random matching can be chosen so that every edge $e$ of size $k$ is included with probability exactly $x_e/(k-1+1/k)$. This gives the weighted matching inequality conjectured by F\"uredi, Kahn and Seymour. The proof uses a distribution supported on maximum-weight matchings. A threshold rule turns two-edge exchange constraints into inequalities for intersecting families. A bound on the mean excess intersection controls these families, and a comparison of the two orientations of each intersecting pair closes the argument. The comparison has a finite certificate consisting of 75 polynomial inequalities. We also derive the sharp bound $4|V|/21$ on the additive matching gap for weights in $[0,1]$. A Lean~4 formalization accompanies the proof.
+
+\par\smallskip
+\noindent\textbf{Keywords.}\enspace Hypergraph matching, fractional matching, matching polytope, intersecting family, integrality gap.\par
+\noindent\textbf{Mathematics Subject Classification (2020).}\enspace Primary 05C65. Secondary 05C70, 90C27.\par
+\endgroup
+
+\section{Introduction}\label{intro}
+A matching in a hypergraph is a collection of pairwise disjoint edges. The natural linear relaxation replaces the decision to select an edge by a number in $[0,1]$. The question is how much of each coordinate can be retained simultaneously by a distribution on matchings. In a nonuniform hypergraph, using the largest edge size for every coordinate can give a poor guarantee on the smaller edges.
+
+Let $H=(V,E)$ be a finite hypergraph with no empty edges. We identify an edge label $e$ with its vertex set in expressions involving incidence. Different labels may represent the same nonempty set. Write $\cM(H)$ for the matchings, including the empty matching, and let
+\[
+ \cF(H)=\left\{x\in\RR_{\ge0}^{E}:\ \sum_{e\ni v}x_e\le1\ \text{for every }v\in V\right\}.
+\]
+Its elements are fractional matchings. For $i\ge1$ set
+\[
+ k_e=|e|,\qquad Q_i=i^2-i+1,\qquad c_i=Q_i/i=i-1+1/i,\qquad r_e=x_e/c_{k_e}.
+\]
+
+\begin{thm}[Exact marginals]\label{main}
+For every $x\in\cF(H)$ there is a probability distribution on $\cM(H)$ such that a matching $M$ drawn from it satisfies
+\[
+ \PP(e\in M)=\frac{x_e}{k_e-1+1/k_e}\qquad(e\in E).
+\]
+\end{thm}
+
+\begin{cor}[\fks{} \cite{FKS,BH}]\label{weighted}
+For every weight vector $w\in\RR_{\ge0}^E$,
+\[
+ \max_{M\in\cM(H)}\sum_{e\in M}c_{k_e}w_e
+ \ \ge\ \max_{x\in\cF(H)}\sum_{e\in E}w_e x_e .
+\]
+\end{cor}
+\begin{proof}
+Every coordinate of a feasible $x$ is at most one because each edge has a vertex. Thus $\cF(H)$ is compact. Take a maximizer $x$ on the right and use Theorem~\ref{main}. The expectation of the left-hand objective is $\sum_e c_{k_e}w_e r_e=\sum_e w_e x_e$. Some matching attains at least this expectation.
+\end{proof}
+
+Conversely, let $\cP=\operatorname{conv}\{\one_M:M\in\cM(H)\}$. If $r\notin\cP$, strict separation gives $a\cdot r>\max_M a(M)$, where $a(M)=\sum_{e\in M}a_e$. Replacing negative entries of $a$ by zero preserves the maximum because edges may be deleted, and cannot decrease $a\cdot r$. Taking $w_e=[a_e]_+/c_{k_e}$ contradicts Corollary~\ref{weighted}. Thus the two statements are equivalent. One can also reduce excess marginals independently by deleting selected edges with suitable probabilities.
+
+\subsection{Previous results and proof strategy}
+F\"uredi, Kahn and Seymour~\cite{FKS} posed the weighted problem in Conjecture~1.1 and proved it for uniform hypergraphs, intersecting hypergraphs and constant weights. Anegg, Angelidakis and Zenklusen~\cite{AAZ} obtained the sampling denominator $k_e-(k_e-1)x_e$ using exponential clocks. This denominator equals $c_{k_e}$ at $x_e=1/k_e$, but is larger for $k_e>1$ and $x_e<1/k_e$. Bansal and Harris~\cite{BH} proved the rank-three case and established the general factor $k_e-k_e/(k_e^2+k_e-1)$ by iterated rounding.
+
+The obstacle in a local argument is that one edge can be blocked by several members of a matching, each of a different size. We use two features of an optimal matching. A one-edge exchange accounts for the total weight blocking an edge. A two-edge exchange forces certain competitors for the same matched edge to intersect. We retain both contributions and then average over ordered pairs of intersecting edges. This avoids requiring an edge with $\sum_{f:f\cap e\ne\varnothing}r_f\le1$ at each stage, as in the stronger local criterion of \cite[Conjecture~2.4]{BH}. Our proof is existential and gives no running-time bound for sampling.
+
+\section{Two estimates for intersecting edges}\label{estimates}
+Until we reinsert singleton edges at the end of Section~\ref{assembly}, assume $k_e\ge2$. Put $[s]_+=\max(0,s)$ and define the closed neighborhood and its mass by
+\[
+ N[e]=\{f\in E:e\cap f\ne\varnothing\},\qquad W_e=\sum_{f\in N[e]}x_f .
+\]
+The edge $e$ itself belongs to $N[e]$. Summing the vertex constraints over $e$ gives $W_e\le\sum_f |e\cap f|x_f\le k_e$. For integers $i\ge2$ put
+\[
+ A_i=\frac{i-1}{Q_i}=\frac{i}{c_i}-1,\qquad
+ C_i=\min(c_i,9/4)=\begin{cases}3/2&i=2,\\9/4&i\ge3,\end{cases}
+ \qquad m_i=1+C_iA_i .
+\]
+For $i=k_e$, define $z_e=[1+C_i(W_e/c_i-1)]_+$. The two properties needed later are
+\[
+ 0\le z_e\le m_i,\qquad 1+C_iW_e/c_i\le C_i+z_e.
+\]
+The second inequality explains the choice of $z_e$. It is the smallest nonnegative correction that makes the comparison hold.
+
+\begin{lem}[Intersecting families]\label{family}
+If $\cK\subseteq E$ is pairwise intersecting, then
+\begin{equation}\label{clique}
+ \sum_{e\in\cK}r_e z_e\le1 .
+\end{equation}
+\end{lem}
+In \eqref{clique}, $W_e$ still uses every neighbor of $e$ in $H$. Edges outside $\cK$ contribute to $z_e$. Sections~\ref{reduction}--\ref{cases} prove this lemma.
+
+For an integer $j\ge2$ and $b\le1$ define
+\[
+ \alpha_j(b)=\begin{cases}
+ 0 & b\le0,\\
+ 2b/j & 0<b\le1/2,\\
+ 1-2(1-b)(1-1/j)&1/2<b\le1 .
+ \end{cases}
+\]
+The pieces agree at their common endpoints. Since $2/j\le1$ and $1-2/j\ge0$, we have $0\le\alpha_j(b)\le[b]_+$. For $u>0$ let
+\begin{equation}\label{G}
+ G_{ij}(u)=u\max_{0\le b\le\min(1,1/u)}
+ \left\{\frac{C_i+m_i}{1+u-ub}-m_i\alpha_j(b)\right\}.
+\end{equation}
+The denominator is at least one. The maximum exists by continuity on a compact interval.
+
+\begin{lem}[Two orientations]\label{pair}
+For all integers $i,j\ge2$ and all $u>0$,
+\begin{equation}\label{both}
+ G_{ij}(u)+uG_{ji}(1/u)
+ \le C_i\frac{c_j}{c_i}+uC_j\frac{c_i}{c_j}.
+\end{equation}
+\end{lem}
+The ratio $u$ will be a ratio of supporting weights. The comparison is used once for each pair of intersecting edges, including a pair formed by an edge and itself. Sections~\ref{scalar} and~\ref{cert} give the proof.
+
+\section{Supporting weights and exchanges}\label{support}
+\subsection{A distribution on maximum-weight matchings}
+Suppose Theorem~\ref{main} fails for hypergraphs of minimum edge size at least two. Take a counterexample with the fewest edges. All $x_e$ are positive, since an edge with zero target marginal may be deleted and never reinserted. In particular, $r\ne0$.
+
+The polytope $\cP$ from Section~\ref{intro} contains zero and all unit vectors. It is downward closed in the nonnegative orthant by independent deletion. Let $t>0$ be minimal with $r/t\in\cP$. Indeed, for $t\ge\sum_e r_e$ this follows from the unit vectors, and feasibility implies $t\ge\max_e r_e>0$. Closedness gives a minimum. Downward closure and $r\notin\cP$ imply $t>1$.
+
+The point $r/t$ is on the boundary, since otherwise a small increase along its ray would be feasible. Choose a nonzero supporting normal $a$ maximized there. Each coordinate is nonnegative because $r/t$ is strictly positive and can be decreased coordinatewise. The supporting value is positive since $\cP$ contains all unit vectors. Normalize it to one. Then $a\cdot r=t>1$. If $a_e=0$, minimality gives a distribution realizing all remaining marginals after deletion of $e$. Its expected $a$-weight is $t$, although every matching has $a$-weight at most one. Thus $a_e>0$ for every $e$.
+
+Write $r/t$ as a convex combination of matching indicators. Their mean $a$-weight is one, so every matching in the support has maximum $a$-weight. The resulting distribution satisfies
+\begin{equation}\label{radial}
+ \PP(f\in M)=r_f/t\qquad(f\in E).
+\end{equation}
+
+\subsection{Thresholds on a matched edge}
+Fix a matching $M$ in the support and put $J_e=M\cap N[e]$. Replacing $J_e$ by $e$ gives a matching. Consequently $a(J_e)\ge a_e$, so $J_e$ is nonempty. For $f\in J_e$ put
+\[
+ u_{ef}=\frac{a_f}{a_e},\qquad s_e=\sum_{f\in J_e}u_{ef},\qquad
+ b_{ef}=\frac{1+u_{ef}-s_e}{u_{ef}} .
+\]
+Since $s_e\ge1$ and $s_e\ge u_{ef}$, we have $b_{ef}\le\min(1,1/u_{ef})$. Also
+\[
+ a_fb_{ef}=a_e-a(J_e\setminus\{f\}).
+\]
+Fix $f\in M$ of size $j$. Choose one vertex uniformly in $f$ and draw $U$ independently and uniformly in $[0,1/2]$. Give the chosen vertex threshold $U$ and all others threshold $1-U$. Put $e\in N[f]$ in $R_f$ if at least one vertex of $e\cap f$ has threshold strictly less than $b_{ef}$.
+
+For a fixed vertex, the probability of passing a threshold test at $0\le b\le1/2$ is $2b/j$. For $1/2\le b\le1$ the probability is $1/j+(1-1/j)(2b-1)$. It vanishes for $b\le0$. Taking any fixed witness in $e\cap f$ shows that $\PP(e\in R_f\mid M)\ge\alpha_j(b_{ef})$.
+
+If disjoint edges $e,g$ both belonged to $R_f$, their witnessing vertices would be distinct. The two thresholds sum to at least one, whence $b_{ef}+b_{gf}>1$. It follows that
+\[
+ a_e+a_g>a_f+a(J_e\setminus\{f\})+a(J_g\setminus\{f\})
+ \ge a(J_e\cup J_g).
+\]
+Deleting $J_e\cup J_g$ and inserting $e,g$ would increase the weight. Hence $R_f$ is pairwise intersecting for every outcome. Apply Lemma~\ref{family} and take conditional expectations to obtain
+\begin{equation}\label{threshold}
+ \sum_{e\in N[f]}r_ez_e\,\alpha_{k_f}(b_{ef})\le1
+ \qquad(f\in M).
+\end{equation}
+
+\section{Proof of the main theorem from the two lemmas}\label{assembly}
+\subsection{Charging a set of blocking edges}
+Fix an edge $e$ of size $i$. Abbreviate $s=s_e$ and $u_f=u_{ef}$, and put
+\[
+ H_e=\sum_{f\in J_e}u_f\alpha_{k_f}(b_{ef}).
+\]
+Because $\alpha_j(b)\le[b]_+$,
+\[
+ H_e\le\sum_{f\in J_e}[u_f-(s-1)]_+\le1 .
+\]
+Indeed, if $h\ge1$ summands are positive, their sum is at most $s-h(s-1)\le1$. If there are none, the claim is immediate.
+
+Use $b=[b_{ef}]_+$ in \eqref{G}. This is an admissible value and $\alpha_{k_f}(b)=\alpha_{k_f}(b_{ef})$. The denominator $1+u_f-u_f b$ equals $s$ for $b_{ef}\ge0$ and is smaller than $s$ otherwise. Summing and using $\sum_f u_f=s$ gives
+\[
+ \begin{aligned}
+ \sum_{f\in J_e}G_{i,k_f}(u_f)
+ &\ge \sum_{f\in J_e}u_f\left(\frac{C_i+m_i}{s}-m_i\alpha_{k_f}(b_{ef})\right)\\
+ &=C_i+m_i(1-H_e)\ge C_i+z_e(1-H_e).
+ \end{aligned}
+\]
+Multiply by $r_ea_e$ and sum over $e$. The terms containing $H_e$ can be bounded by \eqref{threshold}, since
+\[
+ \sum_e r_ea_ez_eH_e=
+ \sum_{f\in M}a_f\sum_{e\in N[f]}r_ez_e\alpha_{k_f}(b_{ef})\le a(M).
+\]
+Consequently,
+\[
+ \sum_e r_ea_e(C_{k_e}+z_e)
+ \le\sum_{f\in M}\left(a_f+\sum_{e\in N[f]}r_ea_eG_{k_e,k_f}(a_f/a_e)\right).
+\]
+Take expectations, use \eqref{radial} and multiply by $t$ to obtain
+\begin{equation}\label{bill}
+ t\sum_e r_ea_e(C_{k_e}+z_e)
+ \le\sum_f r_fa_f+\sum_e\sum_{f\in N[e]}r_er_fa_eG_{k_e,k_f}(a_f/a_e).
+\end{equation}
+
+\subsection{Reversing the ordered pairs}
+Write $D$ for the double sum in \eqref{bill}. The involution $(e,f)\mapsto(f,e)$ preserves the index set. With $i=k_e$, $j=k_f$ and $u=a_f/a_e$ in each summand, Lemma~\ref{pair} gives
+\[
+\begin{aligned}
+ 2D &=\sum_e\sum_{f\in N[e]}r_er_fa_e
+     \bigl(G_{ij}(u)+uG_{ji}(1/u)\bigr)\\
+ &\le\sum_e\sum_{f\in N[e]}r_er_f
+       \left(a_e C_i\frac{c_j}{c_i}+a_f C_j\frac{c_i}{c_j}\right)
+ =2\sum_e r_ea_e C_{k_e}\frac{W_e}{c_{k_e}} .
+\end{aligned}
+\]
+The last equality uses $c_{k_f}r_f=x_f$. Diagonal pairs contribute twice to $2D$, as required. It follows that
+\[
+ t\sum_e r_ea_e(C_{k_e}+z_e)
+ \le\sum_e r_ea_e(1+C_{k_e}W_e/c_{k_e})
+ \le\sum_e r_ea_e(C_{k_e}+z_e).
+\]
+The final sum is strictly positive, contradicting $t>1$.
+
+\subsection{Singletons}
+First realize the required marginals on edges of size at least two, using the empty matching if no edges remain. Reinsert singleton edges in any order. For $e=\{v\}$, let $q$ be the probability that $v$ is free just before this insertion. The previously processed edges incident with $v$ are mutually exclusive in a matching, so
+\[
+ q=1-\sum_{\substack{f\ni v\\ f\ \text{processed}}}r_f
+ \ge1-\sum_{\substack{f\ni v\\ f\ \text{processed}}}x_f
+ \ge x_e .
+\]
+If $x_e>0$, insert $e$ conditional on availability with probability $x_e/q$. Otherwise skip it. This realizes $r_e=x_e$ because $c_1=1$ and leaves every earlier marginal unchanged. It also covers parallel singletons. This proves Theorem~\ref{main} subject to Lemmas~\ref{family} and~\ref{pair}.\hfill$\square$
+
+\section{From intersecting families to a moment inequality}\label{reduction}
+We now prove Lemma~\ref{family}. Remove edges of zero contribution $r_ez_e$ from $\cK$ without altering $W_e$. If none remain, \eqref{clique} holds. In this and the next two sections, sums over edges refer to the remaining family unless a different set is indicated. Put
+\[
+ S=\sum_e\sqrt{C_{k_e}}\,r_e,\qquad T=1/S,\qquad
+ \mu_e=\frac{\sqrt{C_{k_e}}\,r_e}{S},\qquad
+ d_i=\frac{c_i}{\sqrt{C_i}},\qquad L_i=\frac{m_i}{\sqrt{C_i}} .
+\]
+Choose two independent edges $E_1,E_2$ with law $\mu$, allowing repetitions. Define
+\[
+ p_v=\PP(v\in E_1),\quad p=\max_{v\in V}p_v,\quad
+ b=\E(|E_1\cap E_2|-1)=\sum_v p_v^2-1,\quad L=\sum_e\mu_e L_{k_e}.
+\]
+Here $b\ge0$ by intersection. Since $d_{k_e}\mu_e=T x_e$, vertex capacities imply
+\begin{equation}\label{cap}
+ T\ge\sum_{e\ni v}d_{k_e}\mu_e\qquad(v\in V).
+\end{equation}
+
+Write $\rho_{ef}=|e\cap f|-1$ for $e,f\in\cK$, including $\rho_{ee}=k_e-1$. The sum of the vertex loads on $e$ counts each neighbor at least once. The neighbors in $\cK$ contribute a further $\rho_{ef}$ copies of $x_f$. Therefore
+\[
+ W_e+\sum_{f\in\cK}\rho_{ef}x_f
+ \le\sum_{f\in E}|e\cap f|x_f\le k_e .
+\]
+For $i=k_e$ we have $z_e>0$, so $z_e\le m_i-(C_i/c_i)\sum_f\rho_{ef}x_f$. For $j=k_f$, the arithmetic mean of $C_i c_j/c_i$ and $C_j c_i/c_j$ is at least $\sqrt{C_i C_j}$. Symmetrizing gives
+\[
+\begin{aligned}
+ \sum_e r_ez_e
+ &\le SL-\sum_{e,f}\rho_{ef}r_er_f C_{k_e}\frac{c_{k_f}}{c_{k_e}}\\
+ &\le SL-\sum_{e,f}\rho_{ef}r_er_f\sqrt{C_{k_e}C_{k_f}}
+ =SL-S^2 b .
+\end{aligned}
+\]
+The normalization of $\mu$ makes the last double sum exactly $S^2b$. After division by $S^2$, the sufficient condition $SL-S^2b\le1$ becomes
+\begin{equation}\label{eight}
+ b\ge TL-T^2 .
+\end{equation}
+
+Let $d=\sqrt{3/2}$. The following estimates will be used repeatedly.
+\[
+ d_2=L_2=d,\qquad d_i\ge14/9,\qquad
+ L_i=\frac23+\frac32 A_i\le\frac{23}{21}<d\quad(i\ge3).
+\]
+Indeed, $c_i$ increases, while $A_i$ decreases for $i\ge2$, as follows from $A_i-A_{i+1}=(i^2-i-1)/(Q_iQ_{i+1})$. Thus \eqref{cap} gives $T\ge dp$, and averaging gives $L\le d$.
+
+\section{Lower bounds for the mean excess intersection}\label{moments}
+\subsection{A point of maximum load}
+Fix $v$ with $p_v=p$. Put $\omega(e)=\sum_{u\in e}p_u=\E|e\cap E_2|\ge1$ and
+\[
+ U=\sum_{e\ni v}\mu_e(\omega(e)-1),\qquad
+ q_u=\PP(u,v\in E_1)\quad(u\ne v).
+\]
+Count incidences outside $v$ and use independence to get
+\[
+\begin{aligned}
+ \sum_{u\ne v}q_u p_u
+ &=\sum_{e\ni v}\mu_e(\omega(e)-p)=p(1-p)+U,\\
+ \sum_{u\ne v}q_u^2
+ &=\E[\one_{\{v\in E_1\cap E_2\}}(|E_1\cap E_2|-1)]\le U .
+\end{aligned}
+\]
+In the last line we drop the condition $v\in E_2$ from the indicator, using nonnegativity of the excess. By Cauchy--Schwarz and $\sum_{u\ne v}p_u^2=1+b-p^2$,
+\begin{equation}\label{nine}
+ (p(1-p)+U)^2\le U(1+b-p^2).
+\end{equation}
+Rearranging and completing the square yields
+\[
+ p^2(1-p)^2\le U\big((1-p)^2+b-U\big)\le \tfrac14\big((1-p)^2+b\big)^2.
+\]
+Both sides are nonnegative. Taking square roots gives
+\begin{equation}\label{ten}
+ b\ge(1-p)(3p-1).
+\end{equation}
+
+\subsection{When every edge has at least three vertices}
+\begin{propn}\label{variable}
+Let $\mu$ be any probability distribution on a finite intersecting family with all edge sizes at least three. If $p\le2/3$, then
+\begin{equation}\label{eleven}
+ b\ge a:=\sum_e\mu_e A_{k_e}.
+\end{equation}
+\end{propn}
+\begin{proof}
+Minimize $b-a$ over probability distributions on this family with every point marginal at most $2/3$. The feasible set is a nonempty closed subset of the probability simplex, hence compact. Use the same notation for a minimizer. Suppose that $b<a$. If $p=2/3$, \eqref{ten} gives $b\ge1/3>2/7\ge a$. Thus all point constraints are slack.
+
+For two edges $e,f$ of positive mass, transfer a small signed amount $\delta$ from $f$ to $e$. Both signs are feasible. The derivative of $b-a$ at zero is
+\[
+ 2\sum_u p_u(\one_{\{u\in e\}}-\one_{\{u\in f\}})-A_{k_e}+A_{k_f}
+ =2\omega(e)-A_{k_e}-(2\omega(f)-A_{k_f}).
+\]
+It vanishes. Hence $2\omega(e)-A_{k_e}$ is constant on the support, also when the support is a singleton. Its average is $2(1+b)-a$, so
+\[
+ \omega(e)-1=b+(A_{k_e}-a)/2\qquad(\mu_e>0).
+\]
+Let $k$ be the smallest size on the support and put $s=b+(A_k-a)/2$. Then $b\le s<A_k\le2/7$, and $\omega(e)-1\le s$ on the support. A supported $k$-edge gives $kp\ge1+s$. In addition $U\le ps$, and \eqref{nine} forces $U>0$ since $0<p<1$.
+
+Set $y=U/p$. The function $(1+y-p)^2/y$ has derivative $1-(1-p)^2/y^2<0$ on $0<y<1-p$. As $0<y\le s\le2/7<1-p$, division of \eqref{nine} by $U$ gives
+\[
+ \frac{p(1+s-p)^2}{s}\le\frac{p(1+y-p)^2}{y}
+ \le1+b-p^2\le1+s-p^2 .
+\]
+With $\beta=1+s$ this is $(p-1)(p^2-\beta p+\beta s)\le0$. We have $\beta/k\le p\le\beta(k-1)/k$, since $p<2/3$ and $k\ge3$. At both endpoints the quadratic in $p$ takes the value
+\[
+ \beta\left(\frac{\beta Q_k}{k^2}-1\right)<0,
+\]
+because $\beta<1+A_k=k^2/Q_k$. Convexity makes the quadratic negative throughout the interval. This contradicts $p<1$ and the preceding product inequality.
+\end{proof}
+
+\section{Proof of the intersecting-family estimate}\label{cases}
+\begin{proof}[Proof of Lemma~\ref{family}]
+Return to the distribution defined in Section~\ref{reduction}. It remains to verify \eqref{eight}. For fixed $L$, the function $t\mapsto tL-t^2$ is decreasing for $t\ge L/2$.
+
+\medskip\noindent\textbf{Case 1. A point has load at least $2/3$.}
+Here $T\ge dp\ge d/2$ and $L\le d$. By \eqref{ten},
+\[
+ TL-T^2\le dT-T^2\le\tfrac32 p(1-p)
+ \le(1-p)(3p-1)\le b .
+\]
+For the remaining cases assume $p<2/3$.
+
+\medskip\noindent\textbf{Case 2. There is no edge of size two.}
+All $C_i$ equal $C=9/4$ on the family. Proposition~\ref{variable} gives $b\ge a$. Average each ratio $c_{k_f}/c_{k_e}$ with its reciprocal, then use \eqref{cap} to obtain
+\[
+ \begin{aligned}
+ 1+b &\le\sum_{e,f}\mu_e\mu_f |e\cap f|\frac{c_{k_f}}{c_{k_e}}\\
+ &=\sum_e\frac{\mu_e}{c_{k_e}}\sum_{v\in e}\sum_{f\ni v}\mu_fc_{k_f}\\
+ &\le T\sqrt C\sum_e\mu_e\frac{k_e}{c_{k_e}}=T\sqrt C(1+a).
+ \end{aligned}
+\]
+Since $1+a\le1+b$, it follows that $T\ge1/\sqrt C=2/3$. Now $L=2/3+3a/2\le23/21<4/3$. Thus $TL-T^2\le(2/3)L-4/9=a\le b$.
+
+\medskip\noindent\textbf{Case 3. The family contains a pair $\{u,v\}$.}
+Every edge contains $u$ or $v$. Thus $p\ge1/2$. Edges containing $u$ alone among these two points have total mass $\xi=1-p_v$, and those containing $v$ alone have mass $\eta=1-p_u$. Let $\xi_w,\eta_w$ be the masses of the two classes incident with a point $w\notin\{u,v\}$. A pair of edges from different classes must meet outside $\{u,v\}$. Hence $\sum_{w\ne u,v}\xi_w\eta_w\ge\xi\eta$. Using $p_w^2\ge(\xi_w+\eta_w)^2\ge4\xi_w\eta_w$ gives
+\[
+ \begin{aligned}
+ b&\ge(1-\eta)^2+(1-\xi)^2+4\xi\eta-1\\
+  &=(1-\xi-\eta)^2+2\xi\eta\ge6p^2-8p+3 .
+ \end{aligned}
+\]
+For the last inequality the two partial derivatives are $2\xi+4\eta-2$ and $4\xi+2\eta-2$. Both are nonnegative when $\xi,\eta\ge1-p\ge1/3$, so we may set both variables equal to $1-p$.
+
+All distinct two-element sets in the family form a star or a triangle. Indeed, if two such sets are $\{u,v\}$ and $\{u,w\}$, the only pair meeting both but avoiding $u$ is $\{v,w\}$. A triangle would force every edge to contain at least two of its three vertices, so $3p\ge2$. Thus all pairs share a point, and their total mass is at most $p$, including repetitions of the same pair.
+
+It follows that $L\le pd+(1-p)23/21$. Since $T\ge dp\ge L/2$ and $d<5/4$,
+\[
+ TL-T^2\le dp(L-dp)\le\frac{23d}{21}p(1-p)
+ <\frac75p(1-p)<6p^2-8p+3\le b.
+\]
+The last strict inequality follows from $37p^2-47p+15>0$, whose discriminant is $-11$. This completes the proof of \eqref{eight} and hence of \eqref{clique}.
+\end{proof}
+
+\section{Reduction of the two-orientation inequality}\label{scalar}
+Exchanging $i,j$ and replacing $u$ by $1/u$ multiplies both sides of \eqref{both} by $1/u$. We may therefore assume $0<u\le1$. Put $P_i=C_i+m_i$. On each interval where $\alpha_j$ is affine, the second derivative with respect to $b$ of the expression in braces in \eqref{G} is
+\[
+ \frac{2P_i u^2}{(1+u-ub)^3}>0 .
+\]
+The maximum on each piece occurs at an endpoint. For $G_{ij}(u)$ the arguments $0,1/2,1$ give the three candidates
+\[
+ F_0=\frac{uP_i}{1+u},\qquad
+ F_1=\frac{2uP_i}{2+u}-\frac{um_i}{j},\qquad F_2=uC_i .
+\]
+In the reverse orientation the allowed interval is $[0,u]$. Substituting $0,1/2,u$ into $uG_{ji}(1/u)$ gives
+\[
+ B_0=\frac{uP_j}{1+u},\qquad
+ B_1=\frac{2uP_j}{1+2u}-\frac{m_j}{i},\qquad
+ B_2=uC_j+m_j(1-2/i)\min(u,1-u).
+\]
+Omit $B_1$ if $u<1/2$. For $B_2$ use $u-\alpha_i(u)=(1-2/i)\min(u,1-u)$. Thus Lemma~\ref{pair} will follow if every admissible comparison satisfies
+\[
+ D_{rs}= C_i\frac{c_j}{c_i}+uC_j\frac{c_i}{c_j}-F_r-B_s\ge0.
+\]
+
+\subsection{A covering by five size ranges}
+Use nonnegative real parameters $X,Y,Z$. The five pairs in Table~\ref{counts} cover all allowed integers $i,j$. For instance, if $3\le i\le j$, take $X=i-3$ and $Y=j-i$. Within each range both $C_i$ and $C_j$ are constant.
+
+Write $H=2+2Z$ and $u=L/H$, using the local symbols $H,L$ only for this computation. For $0<u<1/2$ take $L=Z$, so $Z=2u/(1-2u)$. For $1/2\le u<1$ take $L=1+2Z$, so $Z=(2u-1)/(2-2u)$. The endpoint $u=1$ follows by continuity of all nine comparisons from the second interval.
+
+After clearing denominators we check the polynomial
+\begin{equation}\label{twelve}
+ 4ijQ_iQ_j\,H(H+L)(2H+L)(H+2L)(1+X+2Y)^2D_{rs}.
+\end{equation}
+Every factor multiplying $D_{rs}$ is strictly positive. The last square permits a certificate with nonnegative coefficients in the ordinary monomial basis. It suffices to check the coefficients after collecting like terms.
+
+\begin{table}[htbp]\centering\normalsize
+\caption{Positive monomial coefficients in \eqref{twelve}, counted across the six or nine admissible pairs in each range.}\label{counts}
+\begin{tabular*}{0.89\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+$(i,j)$ & $L=Z$ & $L=1+2Z$ & Total\\
+\midrule
+$(2,2)$&180&240&420\\
+$(2,3+X)$&540&810&1\,350\\
+$(3+X,2)$&504&810&1\,314\\
+$(3+X,3+X+Y)$&1\,260&1\,873&3\,133\\
+$(3+X+Y,3+X)$&1\,218&1\,873&3\,091\\
+\midrule
+Total&3\,702&5\,606&9\,308\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{An exact polynomial certificate}\label{cert}
+\subsection{Expansion in the monomial basis}
+For reproducibility we specify the integer computations in full. In this section put
+\[
+\begin{gathered}
+ a=4C_i,\quad b=4C_j,\quad p=Q_i,\quad q=Q_j,\quad
+ M=4p+a(i-1),\quad N=4q+b(j-1),\\
+ U=ap+M,\quad V=bq+N,\quad D=H+L,\quad E=2H+L,\quad F=H+2L,\\
+ T=\min(L,H-L)=
+ \begin{cases}Z&L=Z,\\1&L=1+2Z.\end{cases}
+\end{gathered}
+\]
+Thus $M=4p m_i$, $U=4pP_i$, and the analogous identities hold for $N,V$. Multiply the right side of \eqref{both}, the $F_r$ and the $B_s$ by $4ijpqHDEF$. The resulting polynomials are respectively
+\[
+\begin{aligned}
+ R   &=(a i^2q^2H+b j^2p^2L)DEF,\\
+ \mathcal A_0&=LHEF\,Uijq,&
+ \mathcal B_0&=LHEF\,Vijp,\\
+ \mathcal A_1&=2LHDF\,Uijq-LDEF\,Miq,&
+ \mathcal B_1&=2LHDE\,Vijp-HDEF\,Njp,\\
+ \mathcal A_2&=LDEF\,aijpq,&
+ \mathcal B_2&=(Lbijpq+TN(i-2)jp)DEF .
+\end{aligned}
+\]
+For example, $1+u=D/H$ gives the factor $LHEF$ in $\mathcal A_0$. The second term in $\mathcal B_2$ comes from $T/H=\min(u,1-u)$. For each row of Table~\ref{counts}, expand
+\[
+ (R-\mathcal A_r-\mathcal B_s)(1+X+2Y)^2
+ \qquad(r,s\in\{0,1,2\}),
+\]
+omitting $s=1$ when $L=Z$. Polynomial multiplication adds exponent triples and multiplies integer coefficients. Addition combines coefficients with the same exponent triple. The program \code{check\_polynomials.py} implements these operations exactly. It finds $5(6+9)=75$ polynomials with the counts in Table~\ref{counts} and no negative coefficient.
+
+Independently of that program, the five Lean modules \code{Cert0} through \code{Cert4} prove nonnegativity on the entire nonnegative orthant by ring normalization and positivity. The identity connecting these polynomials to $D_{rs}$ is checked in \code{Bridge}. Dividing by the positive factor in \eqref{twelve} and taking the limit at one completes the proof of Lemma~\ref{pair} and hence Theorem~\ref{main}.\hfill$\square$
+
+\subsection{A second arithmetic check}
+The accompanying program \code{check\_newton.py} uses the orientation $u\ge1$. After clearing positive denominators it treats polynomials $P$ of degree at most three in $u$. It expands $(1+t)^3P((1+2t)/(1+t))$ on the first range and $P(2+t)$ on the second, with $t\ge0$. These substitutions cover $[1,2)$ and $[2,\infty)$, respectively. Forward differences on six size ranges give the coefficients in the binomial basis. Of the $10\,080$ entries, $4\,819$ are positive and $5\,261$ vanish. This additional calculation is not needed for the proof.
+
+\section{A sharp additive gap}\label{additive}
+For the remainder of this section the fractional and integral objectives use the same weight vector $w$. Write
+\[
+ P(w)=\max_{x\in\cF(H)}\sum_e w_ex_e,\qquad
+ I(w)=\max_{M\in\cM(H)}\sum_{e\in M}w_e .
+\]
+
+\begin{cor}[Additive gap]\label{gap}
+If $0\le w_e\le1$ for all $e$, then
+\[
+ P(w)-I(w)\le \frac{4}{21}|V|.
+\]
+The constant $4/21$ is best possible.
+\end{cor}
+\begin{proof}
+Let $x$ attain $P(w)$. Taking the expected weight of the matching in Theorem~\ref{main} gives $I(w)\ge\sum_e w_ex_e/c_{k_e}$. For $i\ge1$,
+\[
+ \frac{1-1/c_i}{i}=\frac{(i-1)^2}{iQ_i}\le\frac4{21}.
+\]
+Indeed, the values at $i=1,2$ are $0,1/6$, respectively. For $i\ge3$ we have
+\[
+ 4iQ_i-21(i-1)^2=(i-3)(4i^2-13i+7)\ge0,
+\]
+since the quadratic factor is positive at three and increasing thereafter. Thus
+\[
+ \begin{aligned}
+ P(w)-I(w)&\le\sum_e(1-1/c_{k_e})w_ex_e\\
+ &\le\frac4{21}\sum_e k_ex_e
+ =\frac4{21}\sum_{v\in V}\sum_{e\ni v}x_e\le\frac{4|V|}{21}.
+ \end{aligned}
+\]
+
+For equality, take the seven translates of $\{0,1,3\}$ in $\mathbb Z/7\mathbb Z$ with all weights equal to one. The six ordered differences of distinct elements of the triple are precisely the six nonzero residues. Consequently any two distinct translates meet in exactly one point, and $I(w)=1$. Each vertex belongs to three triples, so $x_e=1/3$ is feasible. Summing all vertex inequalities gives $3\sum_e x_e\le7$. Hence $P(w)=7/3$ and the gap is $4/3=4|V|/21$.
+\end{proof}
+
+\subsection{An application to simplicial complexes}
+Let $K$ be a finite simplicial complex on $n$ vertices and let $F$ be the hypergraph of its minimal nonfaces. These are the sets outside $K$ all of whose proper subsets belong to $K$. Denote the fractional and integral matching numbers of $F$ by $\nu_f(F)$ and $\nu(F)$. By the correspondence of Jeli\'c Milutinovi\'c et al.~\cite[Theorem~4.1]{unavoidable}, the nonlinearity gap of $K$ is
+\[
+ \epsilon(K)=\lfloor\nu_f(F)\rfloor-\nu(F)
+ =\lfloor\nu_f(F)-\nu(F)\rfloor .
+\]
+Corollary~\ref{gap} with unit weights gives $\epsilon(K)\le\lfloor4n/21\rfloor$, which implies the inequality proposed in \cite[(1.5)]{unavoidable} for $n>0$. For equality at $n=21$, take three vertex-disjoint copies of the seven triples above and let $K$ consist of the sets containing no triple. Its minimal nonfaces are exactly those triples. The matching numbers add over the copies, so $\nu_f(F)=7$, $\nu(F)=3$ and $\epsilon(K)=4$.
+
+\appendix
+\section{A second proof by projection}\label{project}
+The two estimates also give a proof of Theorem~\ref{main} without choosing a minimal counterexample. First restrict to edge sizes at least two. Let $q\in\cP$ minimize $\|r-q\|_2^2$. Such a minimizer exists by compactness. Downward closure gives $q\le r$ coordinatewise, since reducing any coordinate $q_e>r_e$ to $r_e$ would improve the minimum. Set $a=r-q\ge0$.
+
+For any matching $M$, the segment from $q$ to $\one_M$ lies in $\cP$. The right derivative at zero of $\|r-q-t(\one_M-q)\|_2^2$ is nonnegative. Hence $a(M)\le a\cdot q$. A distribution realizing $q$ has expected weight $a\cdot q$, so every matching in its support is of maximum $a$-weight.
+
+For intersecting edges define
+\[
+ g_{ef}=\begin{cases}
+ a_eG_{k_e,k_f}(a_f/a_e)&a_e>0,\ a_f>0,\\
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+Put
+\[
+ v_f=a_f+\sum_{e\in N[f]}r_eg_{ef},\qquad
+ B=\sum_e r_ea_e(C_{k_e}+z_e).
+\]
+In particular $v\ge a$, by choosing $b=0$ in \eqref{G}. From each matching in the support remove all zero-weight edges. It remains optimal. Apply the exchange argument of Sections~\ref{support} and~\ref{assembly} to the positive-weight edges alone, keeping $W_e$ and $z_e$ as defined on the full hypergraph. This is legitimate since the resulting threshold sets are intersecting subfamilies of the original hypergraph, to which \eqref{clique} still applies. We obtain $B\le\sum_{f\in M}v_f$, as removed edges have $v_f=0$. Averaging gives $B\le q\cdot v$.
+
+In the reverse-pair calculation, pairs with a zero weight contribute zero on the left and a nonnegative quantity on the right. Thus \eqref{both} gives
+\[
+ B\le q\cdot v\le r\cdot v
+ \le\sum_e r_ea_e(1+C_{k_e}W_e/c_{k_e})\le B .
+\]
+Consequently $0\le\|a\|_2^2\le a\cdot v=(r-q)\cdot v=0$. It follows that $q=r\in\cP$. The singleton argument of Section~\ref{assembly} completes the proof.\hfill$\square$
+
+\clearpage
+\section{Scope of the formal verification}\label{formal}
+The supplement uses Lean~4.19.0 and Mathlib v4.19.0~\cite{Lean,Mathlib}. In \code{FKS.lean}, the declarations \code{FKS.fks} and \code{FKS.radial\_fks} prove the marginal identity by projection and radial support, respectively. Both use the same exchange and intersection estimates. The formal proof evaluates threshold averages by interval lengths between successive breakpoints. The 75 polynomial inequalities are proved inside Lean. The proof does not import the numerical output of either Python script.
+
+The weighted conclusions are \code{FKS.weighted\_fks} and \code{FKS.maximum\_fks}. The upper bound in Corollary~\ref{gap} is \code{FKS.additive\_gap}. For these five declarations the axiom audit reports only \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The equality example and the application to complexes in Section~\ref{additive} are separate deductions in this article and are outside that audit.
+
+\begingroup
+\begin{thebibliography}{9}
+\bibitem{AAZ}
+G. Anegg, H. Angelidakis and R. Zenklusen.
+Simpler and stronger approaches for non-uniform hypergraph matching and the F\"uredi, Kahn, and Seymour conjecture.
+In \emph{2021 Symposium on Simplicity in Algorithms (SOSA)}, SIAM, 2021, 196--203.
+\doi{10.1137/1.9781611976496.22}.
+
+\bibitem{BH}
+N. Bansal and D. G. Harris.
+Some remarks on hypergraph matching and the \fks{} conjecture.
+\emph{Random Structures \& Algorithms} \textbf{62} (2023), 52--67.
+\doi{10.1002/rsa.21086}.
+
+\bibitem{Lean}
+L. de Moura and S. Ullrich.
+The Lean 4 theorem prover and programming language.
+In \emph{Automated Deduction --- CADE 28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, 625--635.
+\doi{10.1007/978-3-030-79876-5_37}.
+
+\bibitem{FKS}
+Z. F\"uredi, J. Kahn and P. D. Seymour.
+On the fractional matching polytope of a hypergraph.
+\emph{Combinatorica} \textbf{13} (1993), 167--180.
+\doi{10.1007/BF01303202}.
+
+\bibitem{unavoidable}
+M. Jeli\'c Milutinovi\'c, D. Joji\'c, M. Timotijevi\'c, S. T. Vre\'cica and R. T. \v{Z}ivaljevi\'c.
+Combinatorics of unavoidable complexes.
+\emph{European Journal of Combinatorics} \textbf{83} (2020), 103004.
+\doi{10.1016/j.ejc.2019.103004}.
+
+\bibitem{Mathlib}
+The mathlib Community.
+The Lean mathematical library.
+In \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs}, ACM, 2020, 367--381.
+\doi{10.1145/3372885.3373824}.
+\end{thebibliography}
+\endgroup
+\end{document}

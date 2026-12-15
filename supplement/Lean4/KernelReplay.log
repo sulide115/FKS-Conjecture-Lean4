@@ -1,0 +1,59 @@
+Kernel replay OK   Scalar   33 declarations
+Not imported (compiler declaration): Finset.sum._at.FKS.moment._spec_1
+Not imported (compiler declaration): Multiset.sum._at.FKS.load._spec_2
+Not imported (compiler declaration): Finset.sum._at.FKS.load._spec_1
+Not imported (compiler declaration): Finset.sum._at.FKS.dot._spec_1
+Not imported (compiler declaration): Finset.sum._at.FKS.cover._spec_1
+Not imported (compiler declaration): Finset.sum._at.FKS.excess._spec_1
+Kernel replay OK   Moment   19 declarations
+Kernel replay OK   Minimum   17 declarations
+Not imported (compiler declaration): Nat.cast._at.FKS.size._spec_1
+Kernel replay OK   Family   19 declarations
+Kernel replay OK   Star   5 declarations
+Kernel replay OK   Eight   6 declarations
+Kernel replay OK   Clique   3 declarations
+Kernel replay OK   LemmaOne   7 declarations
+Kernel replay OK   Curve   13 declarations
+Not imported (compiler declaration): Nat.cast._at.FKS.gap._spec_1
+Kernel replay OK   GapDef   3 declarations
+Kernel replay OK   Bridge   16 declarations
+Kernel replay OK   Reduction   12 declarations
+Not imported (compiler declaration): Nat.cast._at.FKS.lo._spec_1
+Kernel replay OK   Layer   15 declarations
+Kernel replay OK   Exchange   12 declarations
+Kernel replay OK   Gain   9 declarations
+Kernel replay OK   Threshold   1 declarations
+Kernel replay OK   Aggregate   13 declarations
+Not imported (compiler declaration): FKS.inc._at.FKS.matrix._spec_1
+Not imported (compiler declaration): Finset.sum._at.FKS.distSq._spec_1
+Kernel replay OK   Project   15 declarations
+Kernel replay OK   Simple   5 declarations
+Kernel replay OK   General   5 declarations
+Kernel replay OK   Statement   5 declarations
+Kernel replay OK   Optima   5 declarations
+Kernel replay OK   Additive   5 declarations
+Kernel replay OK   Dual   10 declarations
+Kernel replay OK   Radial   6 declarations
+Kernel replay OK   Insert   6 declarations
+Kernel replay OK   Reinsert   3 declarations
+Kernel replay OK   Paper   5 declarations
+Already replayed (identical theorem): FKS.gap.eq_1
+Kernel replay OK   Cert0   15 declarations
+Already replayed (identical theorem): FKS.gap.eq_1
+Kernel replay OK   Cert1   15 declarations
+Already replayed (identical theorem): FKS.gap.eq_1
+Kernel replay OK   Cert2   15 declarations
+Already replayed (identical theorem): FKS.gap.eq_1
+Kernel replay OK   Cert3   15 declarations
+Already replayed (identical theorem): FKS.gap.eq_1
+Kernel replay OK   Cert4   15 declarations
+Kernel replay OK   Piece0   1 declarations
+Kernel replay OK   Piece1   1 declarations
+Kernel replay OK   Piece2   1 declarations
+Kernel replay OK   Piece3   1 declarations
+Kernel replay OK   Piece4   1 declarations
+Kernel replay OK   LemmaTwo   4 declarations
+Kernel replay OK   FKS   5 declarations
+Excluded 11 axiom declarations. No local axiom was added to the replay environment.
+Excluded 73 unsafe or partial compiler auxiliaries (no theorem declarations excluded).
+Kernel replay complete: 40 modules, 362 declarations including 301 theorem declarations.

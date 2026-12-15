@@ -1,0 +1,47 @@
+# The Füredi–Kahn–Seymour conjecture on weighted hypergraph matchings
+
+**Lide Su · Xinjiang University**  
+Research preprint, version 1. The proposed proof has not been peer reviewed.
+
+For a finite hypergraph with nonempty edges, the manuscript asks how to round a fractional matching to a random matching while preserving prescribed inclusion probabilities. For each edge of size $k$, the target probability is $x_e/(k-1+1/k)$. The formal statements allow differently labelled edges to have identical vertex sets.
+
+## Start here
+
+| Goal | File |
+| --- | --- |
+| Read the manuscript source | [FKS-Preprint-v1.tex](supplement/FKS-Preprint-v1.tex) |
+| Inspect the five formal statements | [FKS.lean](supplement/Lean4/FKS.lean) |
+| Map paper sections to Lean declarations | [Supplement guide](supplement/README.md) |
+| Inspect the audit and replay procedures | [Audit.lean](supplement/Lean4/Audit.lean) and [ReplayFKS.lean](supplement/Lean4/ReplayFKS.lean) |
+| Check the arithmetic and examples | [Python programs](supplement/Arithmetic) |
+| Read the original verification guide in Chinese | [Lean 4 guide](supplement/Lean4/README.md) |
+
+## Reproduce the arithmetic
+
+With Python 3.9 or later, run the following command from the repository root. It uses only the standard library.
+
+```sh
+python -I -B verify.py
+```
+
+The script checks the SHA-256 manifests, runs the three Python programs with assertions enabled, and compares their output line by line with [Rerun.txt](supplement/Arithmetic/Rerun.txt). The expected output includes 75 polynomial inequalities, 9,308 positive coefficients and the Fano plane examples. A mismatch returns a nonzero exit status.
+
+## Rebuild the formalization
+
+Install Git, elan and PowerShell 7. Use the pinned versions of Lean and mathlib (4.19.0). Fetching dependencies for a fresh checkout requires network access. From the repository root, run these commands in PowerShell.
+
+```powershell
+Set-Location supplement/Lean4
+lake update
+lake exe cache get
+lake env pwsh -NoProfile -File ./Verify.ps1 -Rebuild -Replay
+```
+
+[Verify.ps1](supplement/Lean4/Verify.ps1) builds the local modules, checks axiom reports for 18 declarations and invokes kernel replay. The [archived replay log](supplement/Lean4/KernelReplay.log) records 40 modules and 362 declarations, including 301 theorem declarations. These counts include auxiliary declarations.
+
+## Scope and provenance
+
+- `FKS.fks` and `FKS.radial_fks` state the edge marginals. `FKS.weighted_fks` and `FKS.maximum_fks` give the weighted consequences. `FKS.additive_gap` compares fractional and integral optima using the same weights.
+- The five declarations do not cover every assertion in the manuscript. The Fano plane equality example and the application to simplicial complexes are discussed separately. Formal checking cannot establish historical priority or replace peer review.
+- The 58 files in [supplement](supplement) preserve the contents of `FKS-Supplement-v1.zip` byte for byte. The archive SHA-256 is `844536f2fabe141c467ed40111e2aff67d35a74b1013bd9e4864594d82a84766`. The inner Lean guide references an earlier draft. The outer supplement guide identifies the v1 PDF, which is distributed separately.
+- OpenAI Codex assisted with formalization, verification programs, mathematical exposition and preparation of the research materials.
