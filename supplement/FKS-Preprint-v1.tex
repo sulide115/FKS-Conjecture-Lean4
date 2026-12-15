@@ -49,7 +49,7 @@ Urumqi, Xinjiang, China\\[1pt]
 \smallskip
 \begingroup\small
 \noindent\textbf{Abstract.}\enspace
-Let $x$ be a fractional matching of a finite hypergraph without empty edges. We prove that a random matching can be chosen so that every edge $e$ of size $k$ is included with probability exactly $x_e/(k-1+1/k)$. This gives the weighted matching inequality conjectured by F\"uredi, Kahn and Seymour. The proof uses a distribution supported on maximum-weight matchings. A threshold rule turns two-edge exchange constraints into inequalities for intersecting families. A bound on the mean excess intersection controls these families, and a comparison of the two orientations of each intersecting pair closes the argument. The comparison has a finite certificate consisting of 75 polynomial inequalities. We also derive the sharp bound $4|V|/21$ on the additive matching gap for weights in $[0,1]$. A Lean~4 formalization accompanies the proof.
+Let $x$ be a fractional matching of a finite hypergraph without empty edges. We prove that a random matching can be chosen so that every edge $e$ of size $k$ is included with probability exactly $x_e/(k-1+1/k)$. This gives the weighted matching inequality conjectured by F\"uredi, Kahn and Seymour. The proof uses a distribution supported on maximum-weight matchings. A threshold rule turns two-edge exchange constraints into inequalities for intersecting families. A bound on the mean excess intersection controls these families, and a comparison of the two orientations of each intersecting pair closes the argument. The comparison has a finite certificate consisting of 75 polynomial inequalities. We also derive the sharp bound $4|V|/21$ on the additive matching gap for weights in $[0,1]$. For a simplicial complex on $n>0$ vertices we deduce the conjectured bound $4n/21$ on its nonlinearity gap. The proof and the examples attaining the bound are formalized in Lean~4.
 
 \par\smallskip
 \noindent\textbf{Keywords.}\enspace Hypergraph matching, fractional matching, matching polytope, intersecting family, integrality gap.\par
@@ -509,16 +509,70 @@ since the quadratic factor is positive at three and increasing thereafter. Thus
  \end{aligned}
 \]
 
-For equality, take the seven translates of $\{0,1,3\}$ in $\mathbb Z/7\mathbb Z$ with all weights equal to one. The six ordered differences of distinct elements of the triple are precisely the six nonzero residues. Consequently any two distinct translates meet in exactly one point, and $I(w)=1$. Each vertex belongs to three triples, so $x_e=1/3$ is feasible. Summing all vertex inequalities gives $3\sum_e x_e\le7$. Hence $P(w)=7/3$ and the gap is $4/3=4|V|/21$.
+For equality, take the seven translates of $D=\{0,1,3\}$ in $\mathbb Z/7\mathbb Z$, with unit weights. The six ordered differences of distinct elements of $D$ give each nonzero residue once. Thus two different translates meet in exactly one point, so $I(w)=1$. Each vertex lies on three triples. The assignment $x_e=1/3$ is feasible, and summing the seven capacity inequalities gives $3\sum_e x_e\le7$. Hence $P(w)=7/3$ and the gap is $4/3=4|V|/21$.
 \end{proof}
 
-\subsection{An application to simplicial complexes}
-Let $K$ be a finite simplicial complex on $n$ vertices and let $F$ be the hypergraph of its minimal nonfaces. These are the sets outside $K$ all of whose proper subsets belong to $K$. Denote the fractional and integral matching numbers of $F$ by $\nu_f(F)$ and $\nu(F)$. By the correspondence of Jeli\'c Milutinovi\'c et al.~\cite[Theorem~4.1]{unavoidable}, the nonlinearity gap of $K$ is
+\subsection{The two invariants of a simplicial complex}\label{invariants}
+Let $K$ be a family of subsets of a finite set $V$, closed under taking subsets and containing $\varnothing$. Write $n=|V|>0$. The \emph{partition number} $\pi(K)$ is the least positive integer $p$ such that every partition of $V$ into $p$ labelled classes has a class in $K$. Allowing empty classes has no effect since $\varnothing\in K$. For a probability vector $w$ on $V$ put $w(S)=\sum_{v\in S}w_v$. The \emph{threshold characteristic} and the \emph{nonlinearity gap} of \cite{unavoidable} are
 \[
- \epsilon(K)=\lfloor\nu_f(F)\rfloor-\nu(F)
- =\lfloor\nu_f(F)-\nu(F)\rfloor .
+ \rho(K)=\max_{w}\min_{S\notin K}w(S),\qquad
+ \epsilon(K)=\lfloor1/\rho(K)\rfloor+1-\pi(K).
 \]
-Corollary~\ref{gap} with unit weights gives $\epsilon(K)\le\lfloor4n/21\rfloor$, which implies the inequality proposed in \cite[(1.5)]{unavoidable} for $n>0$. For equality at $n=21$, take three vertex-disjoint copies of the seven triples above and let $K$ consist of the sets containing no triple. Its minimal nonfaces are exactly those triples. The matching numbers add over the copies, so $\nu_f(F)=7$, $\nu(F)=3$ and $\epsilon(K)=4$.
+For $K=2^V$ set $\rho(K)=+\infty$ and $1/\rho(K)=0$. Otherwise the minimum is over a nonempty finite family and the maximum is attained by compactness. Uniform weights give $\rho(K)\ge1/n$.
+
+Let $F$ be the hypergraph on $V$ whose edges are the minimal nonfaces of $K$. Every nonface contains an edge of $F$, and none of these edges is empty. Write $\nu$ and $\nu_f$ for its matching and fractional matching numbers. We give the argument for the known correspondence \cite[Theorem~4.1]{unavoidable}, including the projection step used in the formal proof.
+
+\begin{propn}\label{corr}
+For the above hypergraph, $\pi(K)=\nu+1$ and $1/\rho(K)=\nu_f$.
+\end{propn}
+\begin{proof}
+If all $p$ classes lie outside $K$, choosing one minimal nonface in each gives a matching of size $p$. Conversely, for $1\le p\le\nu$ take $p$ disjoint edges, assign each to its own class, and distribute all remaining vertices arbitrarily. Every class is a nonface. This proves the first identity. When $F$ has no edges, $K=2^V$ and both sides of the second identity are zero.
+
+Suppose $F$ has an edge. Put $P=\nu_f\ge1$. For every feasible $x$ and every probability vector $w$,
+\[
+ \left(\min_{e\in F}w(e)\right)\sum_e x_e
+ \le\sum_e x_e w(e)=\sum_v w_v\sum_{e\ni v}x_e\le1.
+\]
+The minimum over edges equals the minimum over nonfaces by nonnegativity. Taking optimal $x$ gives $\rho(K)\le 1/P$.
+
+For the reverse inequality put $t=1/P$ and minimize
+\[
+ \sum_{e\in F}[t-w(e)]_+^2
+\]
+over the probability simplex. At a minimizer write $q_e=w(e)$, $a_e=[t-q_e]_+$ and $L=\sum_e q_ea_e$. For a vertex $v$, move $w$ towards the point mass at $v$. The right derivative at zero is $2(L-\sum_{e\ni v}a_e)$, which is nonnegative. Thus $\sum_{e\ni v}a_e\le L$ for every $v$.
+
+If some $a_j>0$, a vertex in $j$ gives $L\ge a_j>0$. The vector $a/L$ is then a fractional matching. Every positive $a_e$ has $q_e<t$, so
+\[
+ L=\sum_e q_e a_e<t\sum_e a_e\le tPL=L,
+\]
+a contradiction. Hence every edge has mass at least $t$, proving the second identity.
+\end{proof}
+
+\subsection{The sharp bound and the orders admitting equality}\label{orders}
+\begin{cor}\label{complex}
+For every such $K$,
+\[
+ \epsilon(K)\le\left\lfloor\frac{4n}{21}\right\rfloor,\qquad
+ \frac{\epsilon(K)}{n}\le\frac4{21}.
+\]
+For a given positive integer $n$, a complex on $n$ vertices attaining equality in the second inequality exists if and only if $21\mid n$.
+\end{cor}
+\begin{proof}
+Since $\nu$ is an integer, Proposition~\ref{corr} gives
+\[
+ \epsilon(K)=\lfloor\nu_f\rfloor-\nu
+            =\lfloor\nu_f-\nu\rfloor.
+\]
+Apply Corollary~\ref{gap} with unit weights on $F$ and use monotonicity of the floor function. Dividing by $n$ gives the inequality conjectured in \cite[(1.5)]{unavoidable}.
+
+If $\epsilon(K)/n=4/21$, then $21\epsilon(K)=4n$. Coprimality forces $21\mid n$. For sufficiency, use the Fano construction of \cite[(1.4)--(1.5)]{unavoidable}. On $k$ vertex-disjoint copies of the seven triples from Corollary~\ref{gap}, let $K$ consist of the sets containing no triple. Its minimal nonfaces are precisely the triples, since all have size three. Both optima add over disjoint copies by restriction and concatenation of feasible solutions. Therefore
+\[
+ n=7k,\qquad \nu=k,\qquad \nu_f=7k/3,\qquad
+ \epsilon(K)=\lfloor4k/3\rfloor.
+\]
+Taking $k=3r$ gives $21r$ vertices and gap $4r$ for every positive integer $r$.
+\end{proof}
+The divisibility criterion concerns the ratio $\epsilon(K)/n$. It does not characterize equality in the rounded bound. For example, one Fano copy attains $\lfloor4n/21\rfloor=1$ on seven vertices, but its ratio is $1/7$.
 
 \appendix
 \section{A second proof by projection}\label{project}
@@ -549,20 +603,37 @@ Consequently $0\le\|a\|_2^2\le a\cdot v=(r-q)\cdot v=0$. It follows that $q=r\in
 
 \clearpage
 \section{Scope of the formal verification}\label{formal}
-The supplement uses Lean~4.19.0 and Mathlib v4.19.0~\cite{Lean,Mathlib}. In \code{FKS.lean}, the declarations \code{FKS.fks} and \code{FKS.radial\_fks} prove the marginal identity by projection and radial support, respectively. Both use the same exchange and intersection estimates. The formal proof evaluates threshold averages by interval lengths between successive breakpoints. The 75 polynomial inequalities are proved inside Lean. The proof does not import the numerical output of either Python script.
+The formalization uses Lean~4.19.0 and Mathlib v4.19.0~\cite{Lean,Mathlib}. In \code{FKS.lean}, \code{FKS.fks} and \code{FKS.radial\_fks} prove the marginal identity by projection and radial support. Both use the same exchange and intersection estimates. Threshold averages use interval lengths between breakpoints. Lean proves all 75 polynomial inequalities without using Python output.
 
-The weighted conclusions are \code{FKS.weighted\_fks} and \code{FKS.maximum\_fks}. The upper bound in Corollary~\ref{gap} is \code{FKS.additive\_gap}. For these five declarations the axiom audit reports only \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The equality example and the application to complexes in Section~\ref{additive} are separate deductions in this article and are outside that audit.
+The weighted statements are \code{FKS.weighted\_fks} and \code{FKS.maximum\_fks}. The additive bound is \code{FKS.additive\_gap}. The table lists results from \code{SectionTen.lean} in the \code{SectionTen} namespace.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{0.61\linewidth}@{}}
+\toprule
+Declaration & Content\\
+\midrule
+\code{fano\_copies}, \code{sharp\_real} & Fano optima and sharpness in Corollary~\ref{gap}.\\
+\code{level\_exact}, \code{partition\_exact} & The two identities in Proposition~\ref{corr}.\\
+\code{complex\_bound} & Both bounds in Corollary~\ref{complex}.\\
+\code{sharp\_complex}, \code{orders} & Equality on 21 vertices and all attainable orders.\\
+\bottomrule
+\end{tabular*}
+\end{center}
+In the formalization the variable $T$ is $1/\rho(K)$, including $T=0$ for the full simplex. To implement the projection argument, the proof fixes the target $r_e=\max\{t,q_e\}$ at the minimizing vector $q$. Squared distance to $r$ majorizes the sum of squared deficits and agrees with it at $q$. The first-order inequality for squared distance therefore gives the vertex inequalities in Proposition~\ref{corr}.
 
 \smallskip
 \noindent\textbf{Reproducibility.}
-The accompanying archive contains the source of this manuscript, the Lean project, verification logs and three Python programs. The root \code{README.md} gives the build commands. For the five statements above, inspect \code{Lean4/FKS.lean} and run \code{Verify.ps1} with \code{-Rebuild -Replay} in the environment described there.
+The supplement contains the manuscript source, the Lean project, verification logs and three exact-arithmetic Python programs. Following the instructions in \code{README.md}, run \code{Verify.ps1} with \code{-Rebuild -Replay}. The audit of 29 declarations reports only \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The replay checks the proof terms of all 41 project modules against the imported library environment.
 
 \smallskip
 \noindent\textbf{AI assistance.}
 OpenAI Codex assisted with developing and checking parts of the mathematical argument, the Lean 4 formalization, verification scripts, and manuscript preparation.
 
 \begingroup
+\small
 \begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
 \bibitem{AAZ}
 G. Anegg, H. Angelidakis and R. Zenklusen.
 Simpler and stronger approaches for non-uniform hypergraph matching and the F\"uredi, Kahn, and Seymour conjecture.

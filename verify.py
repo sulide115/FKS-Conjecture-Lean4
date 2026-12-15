@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent / "supplement"
-MANIFEST = "2a78aad518a8d2469637ddbd587bc7297eb0c627abea46da8f75acf2d26d5221"
+MANIFEST = "76ce7648a7c669bb357671466ac5e2b7d4469d5eebec5f4f8ca212954ef3605d"
 
 
 def check_manifest(folder, digest, count):
@@ -35,8 +35,8 @@ def check_manifest(folder, digest, count):
 def main():
     if sys.version_info < (3, 9):
         raise SystemExit("Python 3.9 or newer is required.")
-    outer = check_manifest(ROOT, MANIFEST, 57)
-    check_manifest(ROOT / "Lean4", outer["Lean4/SHA256SUMS.txt"], 50)
+    outer = check_manifest(ROOT, MANIFEST, 58)
+    check_manifest(ROOT / "Lean4", outer["Lean4/SHA256SUMS.txt"], 51)
     work = ROOT / "Arithmetic"
     output = []
     for name in ("check_polynomials.py", "check_newton.py", "check_table.py"):

@@ -1,4 +1,4 @@
-import FKS
+import SectionTen
 #print FKS.Frac
 #print FKS.Good
 #print FKS.meets
@@ -27,3 +27,17 @@ import FKS
 #print axioms FKS.weighted_fks
 #print axioms FKS.maximum_fks
 #print axioms FKS.additive_gap
+
+#check @SectionTen.complex_bound
+#check @SectionTen.orders
+#print axioms SectionTen.minimal_triples
+#print axioms SectionTen.fano_copies
+#print axioms SectionTen.sharp_real
+#print axioms SectionTen.three_copies
+#print axioms SectionTen.floor_gap
+#print axioms SectionTen.level_exact
+#print axioms SectionTen.partition_exact
+#print axioms SectionTen.from_opt
+#print axioms SectionTen.complex_bound
+#print axioms SectionTen.sharp_complex
+#print axioms SectionTen.orders

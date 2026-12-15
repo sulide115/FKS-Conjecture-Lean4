@@ -6,7 +6,7 @@ authors:
   - family-names: Su
     given-names: Lide
     affiliation: Xinjiang University
-version: "1.0.0"
+version: "1.1.0"
 repository-code: "https://github.com/sulide115/FKS-Conjecture-Lean4"
 abstract: "Lean 4 and Python sources accompanying a proposed proof of the Füredi–Kahn–Seymour conjecture on weighted hypergraph matchings."
 keywords:

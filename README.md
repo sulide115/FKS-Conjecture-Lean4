@@ -9,8 +9,10 @@ For a finite hypergraph with nonempty edges, the manuscript asks how to round a 
 
 | Goal | File |
 | --- | --- |
+| Read the full paper and download the supplement | [PDF](distribution/FKS-Preprint-v1-integrated.pdf) and [ZIP](distribution/FKS-Supplement-v1-integrated.zip) |
 | Read the manuscript source | [FKS-Preprint-v1.tex](supplement/FKS-Preprint-v1.tex) |
-| Inspect the five formal statements | [FKS.lean](supplement/Lean4/FKS.lean) |
+| Check Section 10 and the equality cases | [SectionTen.lean](supplement/Lean4/SectionTen.lean) |
+| Inspect the five main formal statements | [FKS.lean](supplement/Lean4/FKS.lean) |
 | Map paper sections to Lean declarations | [Supplement guide](supplement/README.md) |
 | Inspect the audit and replay procedures | [Audit.lean](supplement/Lean4/Audit.lean) and [ReplayFKS.lean](supplement/Lean4/ReplayFKS.lean) |
 | Check the arithmetic and examples | [Python programs](supplement/Arithmetic) |
@@ -37,7 +39,7 @@ lake exe cache get
 lake env pwsh -NoProfile -File ./Verify.ps1 -Rebuild -Replay
 ```
 
-[Verify.ps1](supplement/Lean4/Verify.ps1) builds the local modules, checks axiom reports for 18 declarations and invokes kernel replay. The [archived replay log](supplement/Lean4/KernelReplay.log) records 40 modules and 362 declarations, including 301 theorem declarations. These counts include auxiliary declarations.
+[Verify.ps1](supplement/Lean4/Verify.ps1) builds the local modules, checks axiom reports for 29 declarations and invokes kernel replay. The [archived replay log](supplement/Lean4/KernelReplay.log) records 41 modules and 415 declarations, including 343 theorem declarations. These counts include auxiliary declarations.
 
 ## Automated checks and citation
 
@@ -48,7 +50,8 @@ Use [CITATION.cff](CITATION.cff) to cite the software. The preprint and verifica
 ## Scope and provenance
 
 - `FKS.fks` and `FKS.radial_fks` state the edge marginals. `FKS.weighted_fks` and `FKS.maximum_fks` give the weighted consequences. `FKS.additive_gap` compares fractional and integral optima using the same weights.
-- The five declarations do not cover every assertion in the manuscript. The Fano plane equality example and the application to simplicial complexes are discussed separately. Formal checking cannot establish historical priority or replace peer review.
-- `FKS-Preprint-v1-revised.pdf` is distributed separately. Its SHA-256 is `c38f779dd31f09cfa44d951164bcd801f8dce1e87caf5c50221315145aa8d05b`.
-- The [supplement](supplement) directory matches all 58 files in `FKS-Supplement-v1-revised.zip`. The archive SHA-256 is `10c6e7fd74aafe7ed25570bd9276d40cdaaa73dffdcb24f41257955b16d37007`.
+- [SectionTen.lean](supplement/Lean4/SectionTen.lean) treats disjoint Fano planes, the rounded gap bound, the two simplicial-complex identities and the equality cases for the normalized ratio. For positive orders, the ratio 4/21 is attainable exactly at multiples of 21. The rounded gap bound can be tight at other orders.
+- The archived run checked the hashes of 40 previously rebuilt modules and their objects, compiled SectionTen and replayed all 41 modules. See [the supplement guide](supplement/README.md) for the clean build and the scope of the formal checks. Formal checking cannot establish historical priority or replace peer review.
+- The [PDF](distribution/FKS-Preprint-v1-integrated.pdf) has SHA-256 `3d863f76f3c75f410b72b76a16ce06af2f638e05ec53e19ffc19411e9b8e80f5`.
+- The [ZIP](distribution/FKS-Supplement-v1-integrated.zip) contains the 59 files in [supplement](supplement) byte for byte. Its SHA-256 is `a769931343336edfd3bd7a22dd779b017f80053608f154fe992fda71bc7d8d02`.
 - OpenAI Codex assisted with developing and checking parts of the mathematical argument, the Lean 4 formalization, verification scripts, and manuscript preparation.

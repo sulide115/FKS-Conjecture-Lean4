@@ -15,7 +15,7 @@ def sameTheorem (a b : ConstantInfo) : Bool :=
 /-- Re-check local modules in an environment with only Scalar's external imports. -/
 def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
-  let modules := if args.isEmpty then "Scalar Moment Minimum Family Star Eight Clique LemmaOne Curve GapDef Bridge Reduction Layer Exchange Gain Threshold Aggregate Project Simple General Statement Optima Additive Dual Radial Insert Reinsert Paper Cert0 Cert1 Cert2 Cert3 Cert4 Piece0 Piece1 Piece2 Piece3 Piece4 LemmaTwo FKS".splitOn " " else args
+  let modules := if args.isEmpty then "Scalar Moment Minimum Family Star Eight Clique LemmaOne Curve GapDef Bridge Reduction Layer Exchange Gain Threshold Aggregate Project Simple General Statement Optima Additive Dual Radial Insert Reinsert Paper Cert0 Cert1 Cert2 Cert3 Cert4 Piece0 Piece1 Piece2 Piece3 Piece4 LemmaTwo FKS SectionTen".splitOn " " else args
   let imports : Array Import := #[
     { module := `Mathlib.Analysis.Convex.Topology },
     { module := `Mathlib.Data.Real.Sqrt },
@@ -63,7 +63,18 @@ def main (args : List String) : IO Unit := do
     IO.println s!"Kernel replay OK   {mod}   {locals.size} declarations"
     (← IO.getStdout).flush
   if args.isEmpty then
-    for name in [`FKS.fks,`FKS.weighted_fks,`FKS.maximum_fks,`FKS.additive_gap,`FKS.radial_fks] do
+    for name in [`FKS.fks,`FKS.weighted_fks,`FKS.maximum_fks,`FKS.additive_gap,`FKS.radial_fks,
+        `SectionTen.minimal_triples,
+        `SectionTen.fano_copies,
+        `SectionTen.sharp_real,
+        `SectionTen.three_copies,
+        `SectionTen.floor_gap,
+        `SectionTen.level_exact,
+        `SectionTen.partition_exact,
+        `SectionTen.from_opt,
+        `SectionTen.complex_bound,
+        `SectionTen.sharp_complex,
+        `SectionTen.orders] do
       unless env.contains name do throw <| IO.userError s!"missing theorem: {name}"
   IO.println s!"Excluded {excluded} axiom declarations. No local axiom was added to the replay environment."
   IO.println s!"Excluded {generated} unsafe or partial compiler auxiliaries (no theorem declarations excluded)."

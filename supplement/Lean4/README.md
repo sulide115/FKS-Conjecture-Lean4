@@ -1,10 +1,10 @@
 # 加权超图匹配的 Lean 4 证明与复核指南
 
-本指南对应 **The Füredi–Kahn–Seymour conjecture on weighted hypergraph matchings** 的预印本 v1。配套 PDF 文件为 `FKS-Preprint-v1-revised.pdf`，其 SHA-256 为 `c38f779dd31f09cfa44d951164bcd801f8dce1e87caf5c50221315145aa8d05b`。
+本指南对应 **The Füredi–Kahn–Seymour conjecture on weighted hypergraph matchings** 的预印本 v1。配套 PDF 文件为 `FKS-Preprint-v1-integrated.pdf`，其 SHA-256 为 `3d863f76f3c75f410b72b76a16ce06af2f638e05ec53e19ffc19411e9b8e80f5`。
 
 ## 本次机器验证
 
-Lean 4.19.0 和 Mathlib v4.19.0。40 个证明模块，另附审计与回放程序。项目的 362 项逻辑声明经内核重验，其中 301 项是定理声明，含自动生成的辅助定理。5 个最终定理和 13 项中间结论另做了依赖审计。日志中排除的 11 个 `_spec_` 声明、73 个编译辅助项均未用于重验环境的数学推导。配套的三份 Python 程序分别验证单项式展开、牛顿差分及表格和示例。
+本次使用 Lean 4.19.0 和 Mathlib v4.19.0。核对先前重建的 40 个模块源码和编译产物的哈希后，复用了这些产物，并编译新增的 `SectionTen.lean`。内核重新检查了全部 41 个模块的 415 项声明，其中定理声明 343 项，含自动生成的辅助定理。审计覆盖 5 个主要结果、13 项中间结论和第 10 节的 11 项结果。重放时排除 21 个编译器生成的公理声明和 93 个不安全或部分定义的编译辅助项，没有排除任何定理声明。
 
 ## 先读结论
 
@@ -43,8 +43,11 @@ Lean 4.19.0 和 Mathlib v4.19.0。40 个证明模块，另附审计与回放程�
 | 式 (11) | Minimum 中的 `eleven` | 紧集上的最小化、质量转移和支撑中的最小边长 |
 | 式 (12) | GapDef、Bridge、Cert0 至 Cert4、Piece0 至 Piece4 | 清分母等式、正因子、分区和 75 个多项式的非负性 |
 | 第 10 节 | Additive 中的 `factor_bound`、`size_sum` | 逐项估计、顶点容量求和和加性误差界 |
+| 第 10 节 Fano 构造 | SectionTen 中的 `minimal_triples`、`fano_copies`、`sharp_real`、`three_copies`、`floor_gap` | 极小非面、任意份数的两个最优值、实数界取等和取整界 |
+| 第 10 节单纯复形 | SectionTen 中的 `level_exact`、`partition_exact`、`from_opt`、`complex_bound` | 倒数阈值、划分数及其与匹配最优值的关系 |
+| 第 10 节等号条件 | SectionTen 中的 `sharp_complex`、`orders` | 21 个顶点的实例，以及归一化比值取等的阶数 |
 
-表中的文件名均省略 `.lean`，定理统一位于 `FKS` 命名空间。
+上表省略扩展名 `.lean`。新增模块的命名空间为 `SectionTen`，其余证明使用 `FKS`。对正整数 n，存在归一化差距达到 4/21 的复形当且仅当 n 为 21 的倍数。取整上界在其他阶数也可能达到，例如 n = 7。
 
 ### 形式证明中的改写
 
@@ -80,7 +83,7 @@ lake env lean -s65536 --run ReplayFKS.lean
 
 ## 如何核对验证结果
 
-- [Audit.log](Audit.log) 列出五个最终陈述及关键结论的公理依赖。`propext`、`Classical.choice`、`Quot.sound` 分别涉及命题外延、经典选择和商类型。检查时特别注意没有 `sorryAx`、新增的数学公理或原生求值信任项。
+- [Audit.log](Audit.log) 列出 29 项声明的公理依赖。`propext`、`Classical.choice`、`Quot.sound` 分别涉及命题外延、经典选择和商类型。检查时特别注意没有 `sorryAx`、新增的数学公理或原生求值信任项。
 - [KernelReplay.log](KernelReplay.log) 来自 [ReplayFKS.lean](ReplayFKS.lean)。它只预载 Scalar 的外部依赖，依次读取本项目各模块的证明项，使用 Lean 自带的 `Environment.replay` 送回内核。它不把编译器生成的 `_spec_` 运行时声明当作公理加入环境。对同名定理需同时核对类型、层级参数和证明项是否一致，才会复用已核验的声明。辅助声明数包括自动生成的定理，不能解释为新的数学成果数量。复查仍使用同一个 Lean 内核。
 - [Certificates.log](Certificates.log) 逐项记录 5 组各 15 个多项式证书的公理依赖。下标第一位是边长区域，第二位是比例区间，最后两位是两个端点编号。较低的比例区间排除反向端点编号为 1 的情况。
 - [SHA256SUMS.txt](SHA256SUMS.txt) 可用于比对源码包中的文件。复核时应同时检查定理陈述是否与论文一致。对形式命题的核验不包含对英文稿每句话的背书，也不判断发表优先权。

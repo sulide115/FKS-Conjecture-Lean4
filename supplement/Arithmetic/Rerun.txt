@@ -11,5 +11,6 @@ Range 3 504 810 1314
 Range 4 1260 1873 3133
 Range 5 1218 1873 3091
 Total 3702 5606 9308
-One copy: LP = 7/3 matching = 1, gap = 4/3
-Three copies: LP = 7 matching = 3, integer gap = 4
+Fano k=1, n=7: faces=64, minimal nonfaces=7, matchings=[1, 7], LP=7/3, matching=1, gap=4/3, epsilon=1
+Fano k=2, n=14: faces=4096, minimal nonfaces=14, matchings=[1, 14, 49], LP=14/3, matching=2, gap=8/3, epsilon=2
+Fano k=3, n=21: faces=262144, minimal nonfaces=21, matchings=[1, 21, 147, 343], LP=7, matching=3, gap=4, epsilon=4

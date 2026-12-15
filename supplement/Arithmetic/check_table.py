@@ -41,18 +41,59 @@ def table():
 
 
 def fano():
-    edges = [frozenset((a+k) % 7 for a in (0,1,3)) for k in range(7)]
-    if not all(len(a & b) == 1 for a,b in combinations(edges,2)):
-        raise ValueError("Intersection failure")
-    if any(sum(Fraction(1,3) for e in edges if v in e) != 1 for v in range(7)):
-        raise ValueError("Capacity failure")
-    # All edges are triples, so the sum of capacities gives the LP upper bound.
-    lp = sum(Fraction(1,3) for _ in edges)
-    if lp != Fraction(7,3) or lp-1 != Fraction(4*7,21):
-        raise ValueError("Gap failure")
-    # For disjoint copies, both optima add. This is an arithmetic check of the example.
-    print("One copy: LP =",lp,"matching = 1, gap =",lp-1)
-    print("Three copies: LP =",3*lp,"matching = 3, integer gap =",int(3*lp)-3)
+    """Enumerate matching and nonface masks independently on up to 21 vertices."""
+    from math import comb
+    for k in (1, 2, 3):
+        n = 7*k
+        edges = [sum(1 << (7*j + (i+d) % 7) for d in (0, 1, 3))
+                 for j in range(k) for i in range(7)]
+        if len(set(edges)) != n or any(bin(e).count("1") != 3 for e in edges):
+            raise ValueError("Incorrect Fano edge list")
+        # Feasible weights 1/3 on edges and a dual cover of cost n/3 on vertices.
+        for v in range(n):
+            if sum(Fraction(1, 3) for e in edges if e & (1 << v)) != 1:
+                raise ValueError("Capacity failure")
+        for e in edges:
+            if sum(Fraction(1, 3) for v in range(n) if e & (1 << v)) != 1:
+                raise ValueError("Cover failure")
+        # Bit s of patterns[j] tests whether subset s contains j.  Thus each
+        # bitwise operation tests all 2**n subsets in parallel.
+        full = (1 << (1 << n)) - 1
+        patterns = [(full // ((1 << (1 << j)) + 1)) << (1 << j) for j in range(n)]
+        bad = 0
+        for i, j in combinations(range(n), 2):
+            if edges[i] & edges[j]:
+                bad |= patterns[i] & patterns[j]
+        feasible = full ^ bad
+        counts = [0]*(n+1)
+        while feasible:
+            mask = (feasible & -feasible).bit_length()-1
+            counts[bin(mask).count("1")] += 1
+            feasible &= feasible-1
+        if counts != [comb(k, h)*7**h for h in range(k+1)] + [0]*(n-k):
+            raise ValueError("Matching histogram failure")
+        missing = 0
+        for e in edges:
+            contains = full
+            for v in range(n):
+                if (e >> v) & 1:
+                    contains &= patterns[v]
+            missing |= contains
+        # A nonface is nonminimal iff a single-vertex deletion is a nonface.
+        larger = 0
+        for v in range(n):
+            larger |= (missing & (full ^ patterns[v])) << (1 << v)
+        if (missing & ~larger) != sum(1 << e for e in edges):
+            raise ValueError("Minimal nonfaces mismatch")
+        faces = bin(full ^ missing).count("1")
+        lp = Fraction(n, 3)
+        matching = max(i for i, c in enumerate(counts) if c)
+        epsilon = int(lp)-matching
+        if faces != 64**k or lp-matching != Fraction(4*n, 21) or epsilon != 4*k//3:
+            raise ValueError("Incorrect gap")
+        print(f"Fano k={k}, n={n}: faces={faces}, minimal nonfaces={n}, "
+              f"matchings={counts[:k+1]}, LP={lp}, matching={matching}, "
+              f"gap={lp-matching}, epsilon={epsilon}")
 
 
 if __name__ == "__main__":

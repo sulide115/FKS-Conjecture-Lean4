@@ -15,7 +15,7 @@ name: Verify FKS
   workflow_dispatch:
     inputs:
       full_lean:
-        description: "Also rebuild all 40 Lean modules, audit axioms and replay the proof terms"
+        description: "Also rebuild all 41 Lean modules, audit axioms and replay the proof terms"
         type: boolean
         default: false
         required: false
@@ -69,5 +69,5 @@ jobs:
         run: |
           set -euo pipefail
           lake env pwsh -NoProfile -File ./Verify.ps1 -Rebuild -Replay | tee "$RUNNER_TEMP/replay.log"
-          grep -Fx "Audit passed for 18 declarations." "$RUNNER_TEMP/replay.log"
-          grep -Fx "Kernel replay complete: 40 modules, 362 declarations including 301 theorem declarations." "$RUNNER_TEMP/replay.log"
+          grep -Fx "Audit passed for 29 declarations." "$RUNNER_TEMP/replay.log"
+          grep -Fx "Kernel replay complete: 41 modules, 415 declarations including 343 theorem declarations." "$RUNNER_TEMP/replay.log"

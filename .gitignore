@@ -20,3 +20,5 @@ Thumbs.db
 .env.*
 supplement/Lean4/lake-manifest.json
 supplement/FKS-Preprint-v1.log
+!distribution/FKS-Preprint-v1-integrated.pdf
+!distribution/FKS-Supplement-v1-integrated.zip

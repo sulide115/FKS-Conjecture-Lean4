@@ -1,5 +1,5 @@
 name = "fksproof"
-version = "1.0.0"
+version = "1.1.0"
 defaultTargets = ["FKS"]
 moreLeanArgs = ["-s65536", "-j2"]
 
@@ -10,4 +10,4 @@ rev = "v4.19.0"
 
 [[lean_lib]]
 name = "FKS"
-roots = ["Scalar", "Moment", "Minimum", "Family", "Star", "Eight", "Clique", "LemmaOne", "Curve", "GapDef", "Bridge", "Reduction", "Layer", "Exchange", "Gain", "Threshold", "Aggregate", "Project", "Simple", "General", "Statement", "Optima", "Additive", "Dual", "Radial", "Insert", "Reinsert", "Paper", "Cert0", "Cert1", "Cert2", "Cert3", "Cert4", "Piece0", "Piece1", "Piece2", "Piece3", "Piece4", "LemmaTwo", "FKS"]
+roots = ["Scalar", "Moment", "Minimum", "Family", "Star", "Eight", "Clique", "LemmaOne", "Curve", "GapDef", "Bridge", "Reduction", "Layer", "Exchange", "Gain", "Threshold", "Aggregate", "Project", "Simple", "General", "Statement", "Optima", "Additive", "Dual", "Radial", "Insert", "Reinsert", "Paper", "Cert0", "Cert1", "Cert2", "Cert3", "Cert4", "Piece0", "Piece1", "Piece2", "Piece3", "Piece4", "LemmaTwo", "FKS", "SectionTen"]

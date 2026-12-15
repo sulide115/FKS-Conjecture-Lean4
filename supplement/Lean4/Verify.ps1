@@ -22,7 +22,7 @@ try {
   $v = & $ln --version
   if ($LASTEXITCODE -ne 0 -or $v -notmatch 'version 4\.19\.0[,)]') {throw "Expected Lean 4.19.0. Got $v"}
   Write-Output $v
-  $modules = 'Scalar Moment Minimum Family Star Eight Clique LemmaOne Curve GapDef Bridge Reduction Layer Exchange Gain Threshold Aggregate Project Simple General Statement Optima Additive Dual Radial Insert Reinsert Paper Cert0 Cert1 Cert2 Cert3 Cert4 Piece0 Piece1 Piece2 Piece3 Piece4 LemmaTwo FKS'.Split(' ')
+  $modules = 'Scalar Moment Minimum Family Star Eight Clique LemmaOne Curve GapDef Bridge Reduction Layer Exchange Gain Threshold Aggregate Project Simple General Statement Optima Additive Dual Radial Insert Reinsert Paper Cert0 Cert1 Cert2 Cert3 Cert4 Piece0 Piece1 Piece2 Piece3 Piece4 LemmaTwo FKS SectionTen'.Split(' ')
   foreach ($m in $modules) {
     $src = Get-Item -LiteralPath "$m.lean"
     $out = "$m.olean"
@@ -48,8 +48,9 @@ try {
   $results
   if ($rc -ne 0) {throw 'Lean did not accept Audit.lean.'}
   $targets = 'lemma_one checks lemma_two G_attains eleven eight threshold supporting equation_six via_support reinsert radial_of_checks realizes_of_checks fks radial_fks weighted_fks maximum_fks additive_gap'.Split(' ')
+  $targets = @($targets | ForEach-Object { "FKS.$_" }) + 'SectionTen.minimal_triples SectionTen.fano_copies SectionTen.sharp_real SectionTen.three_copies SectionTen.floor_gap SectionTen.level_exact SectionTen.partition_exact SectionTen.from_opt SectionTen.complex_bound SectionTen.sharp_complex SectionTen.orders'.Split(' ')
   foreach ($m in $targets) {
-    $required = "'FKS.$m' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    $required = "'$m' depends on axioms: [propext, Classical.choice, Quot.sound]"
     if ($results -cnotcontains $required) {throw "Unexpected or absent axiom report for $m"}
   }
   Write-Output ("Audit passed for " + $targets.Count + " declarations.")

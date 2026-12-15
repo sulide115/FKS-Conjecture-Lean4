@@ -54,6 +54,17 @@ Kernel replay OK   Piece3   1 declarations
 Kernel replay OK   Piece4   1 declarations
 Kernel replay OK   LemmaTwo   4 declarations
 Kernel replay OK   FKS   5 declarations
-Excluded 11 axiom declarations. No local axiom was added to the replay environment.
-Excluded 73 unsafe or partial compiler auxiliaries (no theorem declarations excluded).
-Kernel replay complete: 40 modules, 362 declarations including 301 theorem declarations.
+Not imported (compiler declaration): Finset.image._at.SectionTen.copies._spec_1
+Not imported (compiler declaration): List.foldrTR._at.SectionTen.copies._spec_6
+Not imported (compiler declaration): Multiset.toFinset._at.SectionTen.copies._spec_2
+Not imported (compiler declaration): Multiset.dedup._at.SectionTen.copies._spec_3
+Not imported (compiler declaration): List.dedup._at.SectionTen.copies._spec_4
+Not imported (compiler declaration): Multiset.ndinsert._at.SectionTen.line._spec_1
+Not imported (compiler declaration): Array.foldrMUnsafe.fold._at.SectionTen.copies._spec_8
+Not imported (compiler declaration): Array.foldrMUnsafe.fold._at.SectionTen.copies._spec_7
+Not imported (compiler declaration): List.pwFilter._at.SectionTen.copies._spec_5
+Not imported (compiler declaration): List.elem._at.SectionTen.line._spec_2
+Kernel replay OK   SectionTen   53 declarations
+Excluded 21 axiom declarations. No local axiom was added to the replay environment.
+Excluded 93 unsafe or partial compiler auxiliaries (no theorem declarations excluded).
+Kernel replay complete: 41 modules, 415 declarations including 343 theorem declarations.

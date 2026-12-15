@@ -70,4 +70,24 @@ fun {E V} B w e => (↑(B e).card - 1 + 1 / ↑(B e).card) * w e
 'FKS.weighted_fks' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FKS.maximum_fks' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FKS.additive_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
-Audit passed for 18 declarations.
+@SectionTen.complex_bound : ∀ {V : Type} [inst : Fintype V] [inst_1 : DecidableEq V] [inst_2 : Nonempty V]
+  (K : Finset V → Prop),
+  K ∅ →
+    (∀ (s t : Finset V), s ⊆ t → K t → K s) →
+      (∃ T k, SectionTen.Invariants K T k) ∧
+        ∀ (T : ℝ) (k : ℕ),
+          SectionTen.Invariants K T k →
+            ⌊T⌋ + 1 - ↑k ≤ ⌊4 / 21 * ↑(Fintype.card V)⌋ ∧ (↑⌊T⌋ + 1 - ↑k) / ↑(Fintype.card V) ≤ 4 / 21
+SectionTen.orders : ∀ (n : ℕ), 0 < n → (SectionTen.Attained n ↔ 21 ∣ n)
+'SectionTen.minimal_triples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SectionTen.fano_copies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SectionTen.sharp_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SectionTen.three_copies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SectionTen.floor_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SectionTen.level_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SectionTen.partition_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SectionTen.from_opt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SectionTen.complex_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SectionTen.sharp_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SectionTen.orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+Audit passed for 29 declarations.
