@@ -2,12 +2,12 @@
 
 Lide Su · Xinjiang University · Preprint v1
 
-The article is distributed separately as FKS-Preprint-v1.pdf. Its SHA-256 is c77c10a93067b497b6926b3b2ef9c874f5a55fdf44c5323c26309839860e6024. The manuscript has not been peer reviewed.
+The article is distributed separately as FKS-Preprint-v1-revised.pdf. Its SHA-256 is c38f779dd31f09cfa44d951164bcd801f8dce1e87caf5c50221315145aa8d05b. The manuscript has not been peer reviewed.
 
 ## Contents
 
 - FKS-Preprint-v1.tex is the source of this public edition. Compile using XeLaTeX twice, or use Tectonic.
-- Lean4/ contains the proof sources and logs of the earlier formalization. The hash in Lean4/README.md identifies the earlier working draft. The public edition keeps the same statements of the main results and equation numbering (1) to (12). The supplementary sources and logs in Lean4/ are preserved byte for byte.
+- Lean4/ contains the verification source, the pinned toolchain, the build script, archived logs and a Chinese verification guide. No compiler, dependency cache or compiled proof is bundled.
 - Arithmetic/ contains two exact-arithmetic checks, a check of Table 1 and the examples, and the outputs of a fresh run.
 - SHA256SUMS.txt lists the checksums of the other files in this archive.
 
@@ -40,6 +40,6 @@ For a clean Lean build, run these commands in Lean4/ with elan, Git and PowerShe
 
 The preserved logs are Audit.log, Certificates.log and KernelReplay.log. They record a run in the original local environment. The kernel replay covers 40 proof modules and 362 declarations, including compiler-generated auxiliary declarations. Only the explicit results in FKS.lean are presented as the five principal formal statements. An audit of formal statements cannot certify the word-for-word text, the bibliographic record, publication status or priority.
 
-## Verification tools
+## AI assistance
 
-OpenAI Codex assisted with Lean formalization and verification scripts. The formal statements and proof dependencies can be inspected directly in the included source and audit files.
+OpenAI Codex assisted with developing and checking parts of the mathematical argument, the Lean 4 formalization, verification scripts, and manuscript preparation.

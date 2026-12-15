@@ -1,0 +1,73 @@
+name: Verify FKS
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - "supplement/**"
+      - "verify.py"
+      - ".github/workflows/verify.yml"
+  pull_request:
+    paths:
+      - "supplement/**"
+      - "verify.py"
+      - ".github/workflows/verify.yml"
+  workflow_dispatch:
+    inputs:
+      full_lean:
+        description: "Also rebuild all 40 Lean modules, audit axioms and replay the proof terms"
+        type: boolean
+        default: false
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  arithmetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check both manifests and compare the three arithmetic outputs
+        run: python3 -I -B verify.py
+
+  lean:
+    needs: arithmetic
+    if: github.event_name == 'workflow_dispatch' && inputs.full_lean
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Lean toolchain
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: supplement/Lean4
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "false"
+      - name: Prepare mathlib dependencies
+        working-directory: supplement/Lean4
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake update
+          mapfile -t imports < <(awk '/^import Mathlib\./ {gsub(/\r/, "", $2); print $2}' ./*.lean | sort -u)
+          test "${#imports[@]}" -gt 0
+          lake exe cache get "${imports[@]}"
+      - name: Build, audit and replay
+        working-directory: supplement/Lean4
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env pwsh -NoProfile -File ./Verify.ps1 -Rebuild -Replay | tee "$RUNNER_TEMP/replay.log"
+          grep -Fx "Audit passed for 18 declarations." "$RUNNER_TEMP/replay.log"
+          grep -Fx "Kernel replay complete: 40 modules, 362 declarations including 301 theorem declarations." "$RUNNER_TEMP/replay.log"

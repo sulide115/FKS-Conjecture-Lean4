@@ -39,9 +39,16 @@ lake env pwsh -NoProfile -File ./Verify.ps1 -Rebuild -Replay
 
 [Verify.ps1](supplement/Lean4/Verify.ps1) builds the local modules, checks axiom reports for 18 declarations and invokes kernel replay. The [archived replay log](supplement/Lean4/KernelReplay.log) records 40 modules and 362 declarations, including 301 theorem declarations. These counts include auxiliary declarations.
 
+## Automated checks and citation
+
+The [verification workflow](.github/workflows/verify.yml) runs the arithmetic checks when the relevant files change. To request a clean Lean rebuild on GitHub, choose **Actions → Verify FKS → Run workflow**, enable **full_lean**, and run it on the intended revision. The Lean job checks the audit count and replay summary. A successful arithmetic job alone gives no result for the Lean proofs.
+
+Use [CITATION.cff](CITATION.cff) to cite the software. The preprint and verification software have distinct citations. No journal acceptance or registered preprint DOI is claimed here.
+
 ## Scope and provenance
 
 - `FKS.fks` and `FKS.radial_fks` state the edge marginals. `FKS.weighted_fks` and `FKS.maximum_fks` give the weighted consequences. `FKS.additive_gap` compares fractional and integral optima using the same weights.
 - The five declarations do not cover every assertion in the manuscript. The Fano plane equality example and the application to simplicial complexes are discussed separately. Formal checking cannot establish historical priority or replace peer review.
-- The 58 files in [supplement](supplement) preserve the contents of `FKS-Supplement-v1.zip` byte for byte. The archive SHA-256 is `844536f2fabe141c467ed40111e2aff67d35a74b1013bd9e4864594d82a84766`. The inner Lean guide references an earlier draft. The outer supplement guide identifies the v1 PDF, which is distributed separately.
-- OpenAI Codex assisted with formalization, verification programs, mathematical exposition and preparation of the research materials.
+- `FKS-Preprint-v1-revised.pdf` is distributed separately. Its SHA-256 is `c38f779dd31f09cfa44d951164bcd801f8dce1e87caf5c50221315145aa8d05b`.
+- The [supplement](supplement) directory matches all 58 files in `FKS-Supplement-v1-revised.zip`. The archive SHA-256 is `10c6e7fd74aafe7ed25570bd9276d40cdaaa73dffdcb24f41257955b16d37007`.
+- OpenAI Codex assisted with developing and checking parts of the mathematical argument, the Lean 4 formalization, verification scripts, and manuscript preparation.

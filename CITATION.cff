@@ -1,0 +1,18 @@
+cff-version: "1.2.0"
+message: "Please cite this verification software when using the Lean formalization or the arithmetic checks."
+type: software
+title: "FKS-Conjecture-Lean4: Formalization and verification for weighted hypergraph matchings"
+authors:
+  - family-names: Su
+    given-names: Lide
+    affiliation: Xinjiang University
+version: "1.0.0"
+repository-code: "https://github.com/sulide115/FKS-Conjecture-Lean4"
+abstract: "Lean 4 and Python sources accompanying a proposed proof of the Füredi–Kahn–Seymour conjecture on weighted hypergraph matchings."
+keywords:
+  - hypergraph matching
+  - fractional matching
+  - integrality gap
+  - formal verification
+  - Lean 4
+  - Python

@@ -43,6 +43,7 @@
 \vspace{3pt}
 {\small School of Computer Science and Technology, Xinjiang University\\
 Urumqi, Xinjiang, China\\[1pt]
+\href{mailto:20231302821@stu.xju.edu.cn}{\texttt{20231302821@stu.xju.edu.cn}}\\[1pt]
 \textit{Preprint v1. This manuscript has not been peer reviewed.}\par}
 \end{center}
 \smallskip
@@ -551,6 +552,14 @@ Consequently $0\le\|a\|_2^2\le a\cdot v=(r-q)\cdot v=0$. It follows that $q=r\in
 The supplement uses Lean~4.19.0 and Mathlib v4.19.0~\cite{Lean,Mathlib}. In \code{FKS.lean}, the declarations \code{FKS.fks} and \code{FKS.radial\_fks} prove the marginal identity by projection and radial support, respectively. Both use the same exchange and intersection estimates. The formal proof evaluates threshold averages by interval lengths between successive breakpoints. The 75 polynomial inequalities are proved inside Lean. The proof does not import the numerical output of either Python script.
 
 The weighted conclusions are \code{FKS.weighted\_fks} and \code{FKS.maximum\_fks}. The upper bound in Corollary~\ref{gap} is \code{FKS.additive\_gap}. For these five declarations the axiom audit reports only \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The equality example and the application to complexes in Section~\ref{additive} are separate deductions in this article and are outside that audit.
+
+\smallskip
+\noindent\textbf{Reproducibility.}
+The accompanying archive contains the source of this manuscript, the Lean project, verification logs and three Python programs. The root \code{README.md} gives the build commands. For the five statements above, inspect \code{Lean4/FKS.lean} and run \code{Verify.ps1} with \code{-Rebuild -Replay} in the environment described there.
+
+\smallskip
+\noindent\textbf{AI assistance.}
+OpenAI Codex assisted with developing and checking parts of the mathematical argument, the Lean 4 formalization, verification scripts, and manuscript preparation.
 
 \begingroup
 \begin{thebibliography}{9}

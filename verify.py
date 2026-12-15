@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent / "supplement"
-MANIFEST = "022e73444c7ec31ec570d766410f079a73db9aec4fba6ebc8b754aa46d9e9dbd"
+MANIFEST = "2a78aad518a8d2469637ddbd587bc7297eb0c627abea46da8f75acf2d26d5221"
 
 
 def check_manifest(folder, digest, count):

@@ -1,10 +1,10 @@
-# FKS-general 的 Lean 4 证明与复核指南
+# 加权超图匹配的 Lean 4 证明与复核指南
 
-本文档对应英文研究稿 *A proposed proof of the Füredi–Kahn–Seymour conjecture*，文件为 `FKS-general.pdf`。其 SHA-256 为 `271993b227c69041229bcdcfa73b7941350a8e03748896ba1b7522c985dc0b60`。原 PDF 和 LaTeX 文件保持原样。
+本指南对应 **The Füredi–Kahn–Seymour conjecture on weighted hypergraph matchings** 的预印本 v1。配套 PDF 文件为 `FKS-Preprint-v1-revised.pdf`，其 SHA-256 为 `c38f779dd31f09cfa44d951164bcd801f8dce1e87caf5c50221315145aa8d05b`。
 
 ## 本次机器验证
 
-Lean 4.19.0 和 Mathlib v4.19.0。40 个证明模块，共 3,363 行 Lean 源码。项目的 362 项逻辑声明经内核重验，其中 301 项是定理声明，含自动生成的辅助定理。5 个最终定理和 13 项中间结论另做了依赖审计。日志中排除的 11 个 `_spec_` 声明、73 个编译辅助项均未用于重验环境的数学推导。原稿另附的两份 Python 检查也已实际运行。
+Lean 4.19.0 和 Mathlib v4.19.0。40 个证明模块，另附审计与回放程序。项目的 362 项逻辑声明经内核重验，其中 301 项是定理声明，含自动生成的辅助定理。5 个最终定理和 13 项中间结论另做了依赖审计。日志中排除的 11 个 `_spec_` 声明、73 个编译辅助项均未用于重验环境的数学推导。配套的三份 Python 程序分别验证单项式展开、牛顿差分及表格和示例。
 
 ## 先读结论
 
@@ -58,14 +58,6 @@ Lean 4.19.0 和 Mathlib v4.19.0。40 个证明模块，共 3,363 行 Lean 源码
 
 ## 如何运行
 
-本地已经配有独立运行目录的副本，可在该目录的 PowerShell 7 中运行以下命令。首条对已有编译结果检查命题和公理，第二条还把证明项重新交给内核，第三条从头逐个编译全部模块再复查。
-
-```powershell
-pwsh -NoProfile -File ./Verify.ps1
-pwsh -NoProfile -File ./Verify.ps1 -Replay
-pwsh -NoProfile -File ./Verify.ps1 -Rebuild -Replay
-```
-
 源码包没有附带运行环境和编译文件。另一台机器安装 elan、Git 和 PowerShell 7 后，在全新解压的文件夹运行以下命令。首次获取依赖需要网络。使用 Lean 4.19.0 与 Mathlib v4.19.0。
 
 ```powershell
@@ -84,7 +76,7 @@ lake env lean -s65536 Audit.lean
 lake env lean -s65536 --run ReplayFKS.lean
 ```
 
-本次实测使用本地的 Lean 与指定版本的 Mathlib，逐模块编译。标准 Lake 命令用于异机复现，未在第二台机器测试。多项式展开耗时最长，特别是 Cert3 和 Cert4。部分文件会给出战术书写风格或未使用变量的提示。
+使用新环境复核时应从空目录开始，保留依赖版本，并核对下列日志。多项式展开耗时最长，特别是 Cert3 和 Cert4。部分文件会给出战术书写风格或未使用变量的提示。
 
 ## 如何核对验证结果
 
@@ -92,4 +84,3 @@ lake env lean -s65536 --run ReplayFKS.lean
 - [KernelReplay.log](KernelReplay.log) 来自 [ReplayFKS.lean](ReplayFKS.lean)。它只预载 Scalar 的外部依赖，依次读取本项目各模块的证明项，使用 Lean 自带的 `Environment.replay` 送回内核。它不把编译器生成的 `_spec_` 运行时声明当作公理加入环境。对同名定理需同时核对类型、层级参数和证明项是否一致，才会复用已核验的声明。辅助声明数包括自动生成的定理，不能解释为新的数学成果数量。复查仍使用同一个 Lean 内核。
 - [Certificates.log](Certificates.log) 逐项记录 5 组各 15 个多项式证书的公理依赖。下标第一位是边长区域，第二位是比例区间，最后两位是两个端点编号。较低的比例区间排除反向端点编号为 1 的情况。
 - [SHA256SUMS.txt](SHA256SUMS.txt) 可用于比对源码包中的文件。复核时应同时检查定理陈述是否与论文一致。对形式命题的核验不包含对英文稿每句话的背书，也不判断发表优先权。
-
